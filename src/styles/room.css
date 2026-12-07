@@ -166,12 +166,12 @@
   transition: filter var(--amb-t) ease;
   filter: var(--illustrated-light, brightness(1)) var(--illustrated-lamp, brightness(1));
 }
-/* The transparent pose is a 300 × 225 crop starting at (640, 245) on the stage. */
+/* Drawing and turn frames share a stage registration and a painted chair occlusion. */
 .stage--illustrated .layer--illustrated-pose {
-  left: 640px;
-  top: 245px;
-  width: 300px;
-  height: 225px;
+  left: 620px;
+  top: 260px;
+  width: 440px;
+  height: 300px;
   opacity: 0;
   transition: filter var(--amb-t) ease, opacity 0s;
 }
@@ -370,25 +370,45 @@ body:has(.room.is-away, .room.is-drawer) :is(.room-tag, .room-bubble) { visibili
   .vapour--two, .vapour--three { opacity: 0; }
 }
 
+/* Each frame includes the complete illustrated stems and leaves. The matching
+   wall projection uses the same frame index, with separate softness and exposure. */
+.illustrated-plant,
+.illustrated-plant-shadow {
+  position: absolute;
+  pointer-events: none;
+  animation: plant-frames var(--plant-tempo, 7s) steps(1, end) infinite;
+}
 .illustrated-plant {
-  position: absolute; left: 250px; top: 515px; width: 180px; height: 267px;
-  pointer-events: none; --leaf-sway: 2deg;
+  left: 226px; top: 510px; width: 210px; height: 190px;
+  --frame-height: 190px;
+  background: url('../assets/plant-motion.webp') 0 0 no-repeat;
   filter: var(--illustrated-light, brightness(1));
 }
-.illustrated-plant > * { position: absolute; inset: 0; }
-.plant-leaf {
-  transform-origin: var(--leaf-x) var(--leaf-y);
-  animation: indoor-leaf-sway var(--leaf-period) ease-in-out var(--leaf-delay) infinite;
+.illustrated-plant-shadow {
+  left: 202px; top: 509px; width: 252px; height: 220px;
+  --frame-height: 220px;
+  background: url('../assets/plant-wall-shadow.webp') 0 0 no-repeat;
+  opacity: var(--shadow-strength, .26);
+  filter: blur(var(--shadow-softness, 4px));
+  clip-path: polygon(0 32px, 176px 0, 174px 206px, 0 220px);
 }
-[data-ambience='sunny-afternoon'] .illustrated-plant { --leaf-sway: .8deg; }
-[data-ambience='autumn-wind'] .illustrated-plant { --leaf-sway: 3.3deg; }
-:is([data-ambience='late-night'], [data-ambience='dreamy-starlight']) .illustrated-plant { --leaf-sway: .55deg; }
-@keyframes indoor-leaf-sway {
-  0%, 100% { rotate: 0deg; }
-  24% { rotate: calc(var(--leaf-sway) * var(--leaf-direction)); }
-  64% { rotate: calc(var(--leaf-sway) * var(--leaf-direction) * -.53); }
+[data-ambience='sunny-afternoon'] .stage--illustrated {
+  --plant-tempo: 11s; --shadow-strength: .39; --shadow-softness: 2.3px;
 }
-@media (prefers-reduced-motion: reduce) { .plant-leaf { animation: none; } }
+[data-ambience='autumn-wind'] .stage--illustrated { --plant-tempo: 6s; }
+:is([data-ambience='late-night'], [data-ambience='dreamy-starlight']) .stage--illustrated {
+  --plant-tempo: 14s; --shadow-strength: .13; --shadow-softness: 5px;
+}
+.is-lamp-off .illustrated-plant-shadow { opacity: calc(var(--shadow-strength, .26) * .75); }
+@keyframes plant-frames {
+  0%, 56%, 100% { background-position-y: 0; }
+  27% { background-position-y: calc(-1 * var(--frame-height)); }
+  72% { background-position-y: calc(-2 * var(--frame-height)); }
+  87% { background-position-y: calc(-3 * var(--frame-height)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .illustrated-plant, .illustrated-plant-shadow { animation: none; }
+}
 
 .landscape--rain, .landscape--autumn, .landscape--night {
   opacity: 0;
@@ -404,24 +424,23 @@ body:has(.room.is-away, .room.is-drawer) :is(.room-tag, .room-bubble) { visibili
 }
 
 .illustrated-drawing {
-  position: absolute; left: 650px; top: 278px; width: 365px; height: 264px;
+  position: absolute; left: 620px; top: 260px; width: 440px; height: 300px;
   pointer-events: none;
   background: url('../assets/drawing-poses.webp') 0 0 no-repeat;
   filter: var(--illustrated-light, brightness(1)) var(--illustrated-lamp, brightness(1));
   visibility: hidden;
   animation: drawing-pose 5.7s steps(1, end) infinite paused;
 }
+.stage--illustrated:has(.layer--illustrated-pose[data-head='back']) .illustrated-drawing { visibility: visible; }
 .stage--illustrated:has(.layer--illustrated-pose[data-head='back']:is([data-state='working'],[data-state='idle'])) .illustrated-drawing {
-  visibility: visible;
   animation-play-state: running;
 }
 .room.is-away .illustrated-drawing { animation-play-state: paused !important; }
 @keyframes drawing-pose {
-  0%, 21%, 48%, 100% { background-position: 0 0; }
-  13%, 34% { background-position: 0 -264px; }
-  26%, 59% { background-position: 0 -528px; }
-  43%, 67% { background-position: 0 -792px; }
-  74%, 93% { background-position: 0 -1056px; }
+  0%, 37%, 100% { background-position: 0 0; }
+  16%, 57% { background-position: 0 -300px; }
+  27%, 69% { background-position: 0 -600px; }
+  81%, 93% { background-position: 0 -900px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .stage--illustrated:has(.layer--illustrated-pose[data-head='back']) .illustrated-drawing { animation: none; }

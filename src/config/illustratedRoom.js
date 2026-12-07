@@ -6,10 +6,10 @@ export const ROOM_ILLUSTRATION = Object.values(import.meta.glob(
 ))[0];
 
 export const ROOM_TURN_POSE = Object.values(import.meta.glob(
-  '../assets/rainy-room-turn.webp', { eager: true, import: 'default', query: '?url' },
+  '../assets/character-poses/neutral.webp', { eager: true, import: 'default', query: '?url' },
 ))[0];
 
-const expressionFiles = import.meta.glob('../assets/expressions/*.webp', {
+const expressionFiles = import.meta.glob('../assets/character-poses/*.webp', {
   eager: true, import: 'default', query: '?url',
 });
 export const ROOM_EXPRESSIONS = Object.fromEntries(Object.entries(expressionFiles).map(
