@@ -1,5 +1,9 @@
-import rainBranchUpper from '../assets/rain-branch-upper.webp';
-import rainBranchLower from '../assets/rain-branch-lower.webp';
+import rainUrl from '../assets/window-rain.webp';
+import boughUrl from '../assets/window-foreground-bough.webp';
+import { steamArtwork, plantArtwork } from './illustratedMotion.js';
+import nightUrl from '../assets/window-night.webp';
+import autumnUrl from '../assets/window-autumn.webp';
+import landscapeUrl from '../assets/window-landscape.webp';
 import lampOffUrl from '../assets/rainy-room-lamp-off.webp';
 /**
  * ROOM ASSEMBLY — builds the layered scene on the stage, back to front:
@@ -109,22 +113,28 @@ export async function buildRoom(stage) {
       lampOff.src = lampOffUrl;
       illustration.after(lampOff);
       await lampOff.decode().catch(() => {});
-      const daylight = el('div', { class: 'illustrated-window-scenery', 'aria-hidden': 'true' });
-      for (const [name, scene] of Object.entries(refs.skies)) {
-        if (name !== 'rainy') daylight.append(scene);
-      }
-      mid.insertBefore(daylight, refs.windowCanvas);
-      const branches = el('div', { class: 'illustrated-rain-branches', 'aria-hidden': 'true' });
-      branches.append(
-        el('img', { class: 'rain-branch rain-branch--upper', src: rainBranchUpper, alt: '' }),
-        el('img', { class: 'rain-branch rain-branch--lower', src: rainBranchLower, alt: '' }),
+      const outside = el('div', { class: 'illustrated-window-world', 'aria-hidden': 'true' });
+      const landscape = el('img', { class: 'illustrated-landscape', src: landscapeUrl, alt: '' });
+      outside.append(
+        landscape,
+        el('img', { class: 'illustrated-landscape landscape--rain', src: rainUrl, alt: '' }),
+        el('img', { class: 'illustrated-landscape landscape--autumn', src: autumnUrl, alt: '' }),
+        el('img', { class: 'illustrated-landscape landscape--night', src: nightUrl, alt: '' }),
+        el('i', { class: 'illustrated-window-moon' }),
+        el('img', { class: 'illustrated-window-bough', src: boughUrl, alt: '' }),
+        refs.windowCanvas,
+        el('div', { class: 'illustrated-window-glass' }),
       );
-      mid.insertBefore(branches, refs.windowCanvas);
-      mid.insertBefore(el('div', { class: 'illustrated-window-spill', 'aria-hidden': 'true' }), refs.windowCanvas);
-      Object.assign(refs.windowCanvas.style, { left: '52px', top: '0', width: '331px', height: '499px' });
+      mid.prepend(outside);
+      await landscape.decode().catch(() => {});
+      mid.insertBefore(el('div', { class: 'illustrated-window-spill', 'aria-hidden': 'true' }), refs.wallStars);
+      Object.assign(refs.windowCanvas.style, { left: '34px', top: '0', width: '356px', height: '520px' });
       stage.classList.add('stage--illustrated');
       refs.illustrated = true;
       refs.clock.classList.add('desk-clock--illustrated');
+      refs.hotspotsMid.insertAdjacentHTML('beforebegin', steamArtwork);
+      mid.insertBefore(el('div', { class: 'illustrated-drawing', 'aria-hidden': 'true' }), refs.hotspotsMid);
+      refs.hotspotsMid.insertAdjacentHTML("beforebegin", plantArtwork);
       mid.insertBefore(el('span', {
         class: 'illustrated-monitor-label', 'aria-hidden': 'true',
       }, 'See my work'), refs.hotspotsMid);
@@ -155,7 +165,7 @@ export async function buildRoom(stage) {
       }
     }));
     await pose.decode().then(() => {
-      mid.insertBefore(pose, refs.windowCanvas);
+      mid.insertBefore(pose, refs.hotspotsMid);
       refs.illustratedPose = pose;
       refs.illustratedExpressions = Object.fromEntries(expressions.filter(Boolean));
     }).catch((error) => console.warn('The illustrated character pose could not load.', error));

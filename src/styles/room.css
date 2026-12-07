@@ -289,17 +289,47 @@
 .is-lamp-off .stage--illustrated { --illustrated-lamp: brightness(.57) saturate(.69); }
 [data-ambience='sunny-afternoon'] .is-lamp-off .stage--illustrated { --illustrated-lamp: brightness(.94); }
 
-.illustrated-window-scenery, .illustrated-rain-branches, .stage--illustrated .weather-window {
+.illustrated-window-world {
   position: absolute;
-  left: 52px;
-  top: 0;
-  width: 331px;
-  height: 499px;
-  clip-path: path('M 121 0 H 230 V 115 L 100 78 Z M 240 0 H 292 L 302 131 L 240 117 Z M 98 89 L 230 126 V 333 L 36 330 Z M 240 129 L 304 143 L 318 334 L 240 333 Z M 42 342 L 230 345 V 414 L 153 405 L 127 457 L 17 487 Z M 240 345 L 320 347 L 326 463 L 264 477 L 264 420 L 240 414 Z');
+  inset: 0;
+  pointer-events: none;
+  clip-path: path('M169 0H282L283 113 149 86Q161 41 169 0Z M295 0H357Q361 60 369 133L296 116Z M146 108L283 135 284 333H130L129 163Q139 140 146 108Z M296 138L371 154 377 334H297Z M118 207L118 333H60Q89 278 118 207Z M54 346H118L120 494 68 505Q53 444 42 385Z M130 346H285V407Q230 396 201 409Q177 414 173 437L174 488 131 494Z M297 346H377L376 463 310 473 309 438Q309 425 297 417Z');
 }
-.illustrated-window-scenery, .illustrated-window-spill { pointer-events: none; }
-.illustrated-window-scenery .sky { inset: 0 !important; width: 100% !important; height: 100% !important; }
-.stage--illustrated .weather-window { opacity: .86; }
+.illustrated-landscape {
+  position: absolute;
+  left: 34px;
+  top: 0;
+  width: 356px;
+  height: 520px;
+  object-fit: cover;
+  filter: var(--outdoor-grade);
+  transition: filter 1.2s ease;
+}
+.stage--illustrated .layer--illustration {
+  mask: url('../assets/room-window-mask.svg') 0 0 / 1600px 900px;
+}
+.stage--illustrated .layer--lamp-off {
+  mask-image: radial-gradient(ellipse 75% 88% at 74% 45%, #000 42%, transparent 100%), url('../assets/room-window-mask.svg');
+  mask-composite: intersect;
+}
+.stage--illustrated {
+  --outdoor-grade: grayscale(.68) brightness(.70) sepia(.26) hue-rotate(152deg) saturate(1.46);
+}
+[data-ambience='sunny-afternoon'] .stage--illustrated { --outdoor-grade: saturate(1.04) brightness(1.08); }
+[data-ambience='autumn-wind'] .stage--illustrated { --outdoor-grade: sepia(.65) saturate(1.15) brightness(.94); }
+[data-ambience='late-night'] .stage--illustrated { --outdoor-grade: brightness(.35) sepia(.36) hue-rotate(155deg) saturate(1.55); }
+[data-ambience='dreamy-starlight'] .stage--illustrated { --outdoor-grade: brightness(.49) sepia(.38) hue-rotate(170deg) saturate(1.4); }
+.illustrated-window-glass {
+  position: absolute; inset: 0;
+  background: linear-gradient(108deg, transparent 6%, #cdf4fa20 11%, transparent 13%, transparent 17%, #c2e5eb18 18%, transparent 21%);
+}
+.illustrated-window-moon {
+  position: absolute; left: 309px; top: 52px; width: 22px; height: 22px;
+  border-radius: 50%; box-shadow: -5px 2px 0 #f2e9ce;
+  opacity: 0; transition: opacity 1.2s ease;
+}
+:is([data-ambience='late-night'], [data-ambience='dreamy-starlight']) .illustrated-window-moon { opacity: .88; }
+.stage--illustrated .weather-window { opacity: .82; }
 .illustrated-window-spill {
   position: absolute; inset: 0;
   background: radial-gradient(ellipse at 15% 47%, var(--window-spill, transparent), transparent 59%);
@@ -316,19 +346,98 @@ body:has(.room.is-away, .room.is-drawer) :is(.room-tag, .room-bubble) { visibili
   .layer--lamp-off, .illustrated-window-scenery .sky { transition-duration: 0s; }
 }
 
-.illustrated-rain-branches { display: none; pointer-events: none; }
-[data-ambience='rainy-evening'] .illustrated-rain-branches { display: block; }
-.rain-branch { position: absolute; transform-origin: 0 0; opacity: .8; }
-.rain-branch--upper { left: 110px; top: 0; animation: branch-sway 9s ease-in-out infinite; }
-.rain-branch--lower { left: 69px; top: 121px; animation: branch-sway 13s -4s ease-in-out infinite; }
-@keyframes branch-sway {
-  0%, 36%, 100% { rotate: 0deg; }
-  22%, 62% { rotate: .6deg; }
-  76% { rotate: -1.35deg; }
-  86% { rotate: .3deg; }
-}
-@media (prefers-reduced-motion: reduce) { .rain-branch { animation: none; } }
-
 .stage--illustrated :is(.layer--illustration, .layer--lamp-off) {
   filter: var(--illustrated-light, brightness(1));
 }
+
+.illustrated-steam {
+  position: absolute; left: 1096px; top: 305px; width: 105px; height: 144px;
+  pointer-events: none; overflow: visible;
+}
+.vapour { transform-box: fill-box; transform-origin: center bottom; filter: blur(1.3px); animation: illustrated-vapour 4.6s linear infinite; }
+.vapour--two { animation-duration: 5s; animation-delay: -2.3s; }
+.vapour--three { animation-duration: 3.8s; animation-delay: -1.25s; }
+@keyframes illustrated-vapour {
+  0% { opacity: 0; transform: translate(0, 7px) scale(.52); }
+  19% { opacity: .8; }
+  60% { opacity: .48; transform: translate(4px, -24px) scale(1.06); }
+  100% { opacity: 0; transform: translate(-6px, -46px) scale(1.48); }
+}
+.is-lamp-off .illustrated-steam { opacity: .28; }
+@media (prefers-reduced-motion: reduce) {
+  .illustrated-landscape, .illustrated-window-moon { transition: none; }
+  .vapour { animation: none; opacity: .28; }
+  .vapour--two, .vapour--three { opacity: 0; }
+}
+
+.illustrated-plant {
+  position: absolute; left: 250px; top: 515px; width: 180px; height: 267px;
+  pointer-events: none; --leaf-sway: 2deg;
+  filter: var(--illustrated-light, brightness(1));
+}
+.illustrated-plant > * { position: absolute; inset: 0; }
+.plant-leaf {
+  transform-origin: var(--leaf-x) var(--leaf-y);
+  animation: indoor-leaf-sway var(--leaf-period) ease-in-out var(--leaf-delay) infinite;
+}
+[data-ambience='sunny-afternoon'] .illustrated-plant { --leaf-sway: .8deg; }
+[data-ambience='autumn-wind'] .illustrated-plant { --leaf-sway: 3.3deg; }
+:is([data-ambience='late-night'], [data-ambience='dreamy-starlight']) .illustrated-plant { --leaf-sway: .55deg; }
+@keyframes indoor-leaf-sway {
+  0%, 100% { rotate: 0deg; }
+  24% { rotate: calc(var(--leaf-sway) * var(--leaf-direction)); }
+  64% { rotate: calc(var(--leaf-sway) * var(--leaf-direction) * -.53); }
+}
+@media (prefers-reduced-motion: reduce) { .plant-leaf { animation: none; } }
+
+.landscape--rain, .landscape--autumn, .landscape--night {
+  opacity: 0;
+  filter: none;
+  transition: opacity 1.2s ease;
+}
+[data-ambience='rainy-evening'] .landscape--rain,
+[data-ambience='autumn-wind'] .landscape--autumn,
+:is([data-ambience='late-night'], [data-ambience='dreamy-starlight']) .landscape--night { opacity: 1; }
+[data-ambience='dreamy-starlight'] .landscape--night { filter: brightness(1.28) saturate(.82); }
+@media (prefers-reduced-motion: reduce) {
+  :is(.landscape--rain, .landscape--autumn, .landscape--night) { transition: none; }
+}
+
+.illustrated-drawing {
+  position: absolute; left: 650px; top: 278px; width: 365px; height: 264px;
+  pointer-events: none;
+  background: url('../assets/drawing-poses.webp') 0 0 no-repeat;
+  filter: var(--illustrated-light, brightness(1)) var(--illustrated-lamp, brightness(1));
+  visibility: hidden;
+  animation: drawing-pose 5.7s steps(1, end) infinite paused;
+}
+.stage--illustrated:has(.layer--illustrated-pose[data-head='back']:is([data-state='working'],[data-state='idle'])) .illustrated-drawing {
+  visibility: visible;
+  animation-play-state: running;
+}
+.room.is-away .illustrated-drawing { animation-play-state: paused !important; }
+@keyframes drawing-pose {
+  0%, 21%, 48%, 100% { background-position: 0 0; }
+  13%, 34% { background-position: 0 -264px; }
+  26%, 59% { background-position: 0 -528px; }
+  43%, 67% { background-position: 0 -792px; }
+  74%, 93% { background-position: 0 -1056px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .stage--illustrated:has(.layer--illustrated-pose[data-head='back']) .illustrated-drawing { animation: none; }
+}
+
+.illustrated-window-bough {
+  position: absolute; left: 34px; top: 0; width: 320px; height: 165px;
+  transform-origin: 29% 4%; filter: var(--outdoor-grade);
+  opacity: 0; pointer-events: none;
+}
+[data-ambience='rainy-evening'] .illustrated-window-bough { opacity: .8; animation: outside-bough 6.7s ease-in-out infinite; }
+[data-ambience='sunny-afternoon'] .illustrated-window-bough { opacity: .55; animation: outside-bough 9.4s ease-in-out infinite; }
+@keyframes outside-bough {
+  0%, 100% { rotate: 0deg; }
+  23% { rotate: -.37deg; }
+  61% { rotate: .68deg; }
+  83% { rotate: .16deg; }
+}
+@media (prefers-reduced-motion: reduce) { .illustrated-window-world .illustrated-window-bough { animation: none; } }

@@ -79,7 +79,10 @@ export class Weather {
 
   frame(dt) {
     this.t += dt;
-    for (const k of Object.keys(this.level)) this.level[k] = ease(this.level[k], this.target[k], dt, 0.6);
+    for (const k of Object.keys(this.level)) {
+      const clearingGlass = (k === 'rain' || k === 'droplets') && this.target[k] === 0;
+      this.level[k] = ease(this.level[k], this.target[k], dt, clearingGlass ? 5 : .95);
+    }
     this.step(dt);
     this.draw();
   }
@@ -171,7 +174,15 @@ export class Weather {
         const l = this.leaves[i];
         c.save(); c.translate(l.x, l.y); c.rotate(l.rot); c.scale(1, Math.abs(Math.sin(l.ph)) * 0.6 + 0.4);
         c.fillStyle = cols[l.c % cols.length];
-        c.beginPath(); c.ellipse(0, 0, l.s, l.s * 0.5, 0, 0, 6.283); c.fill();
+        c.beginPath();
+        c.moveTo(-l.s, l.s * .12);
+        c.quadraticCurveTo(-l.s * .44, -l.s * .77, l.s, -l.s * .30);
+        c.quadraticCurveTo(l.s * .69, l.s * .45, l.s * .22, l.s * .48);
+        c.quadraticCurveTo(-l.s * .42, l.s * .58, -l.s, l.s * .12);
+        c.fill();
+        c.strokeStyle = '#68392480';
+        c.lineWidth = .65;
+        c.beginPath(); c.moveTo(-l.s * .82, l.s * .1); c.quadraticCurveTo(0, l.s * .05, l.s * .8, -l.s * .23); c.stroke();
         c.restore();
       }
       c.globalAlpha = 1;
