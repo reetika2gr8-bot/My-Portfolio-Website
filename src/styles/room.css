@@ -166,20 +166,6 @@
   transition: filter var(--amb-t) ease;
   filter: var(--illustrated-light, brightness(1)) var(--illustrated-lamp, brightness(1));
 }
-/* Drawing and turn frames share a stage registration and a painted chair occlusion. */
-.stage--illustrated .layer--illustrated-pose {
-  left: 620px;
-  top: 260px;
-  width: 440px;
-  height: 300px;
-  opacity: 0;
-  transition: filter var(--amb-t) ease, opacity 0s;
-}
-.stage--illustrated .layer--illustrated-pose:is([data-head='three'], [data-head='front']) { opacity: 1; }
-@media (prefers-reduced-motion: reduce) {
-  .stage--illustrated .layer--illustrated-pose { transition: none; }
-}
-
 .stage--illustrated .weather-window {
   clip-path: polygon(35% 0, 92% 0, 100% 100%, 78% 100%, 78% 82%, 65% 78%,
     44% 79%, 34% 83%, 34% 100%, 0 100%, 8% 73%, 12% 58%, 23% 38%);
@@ -423,28 +409,19 @@ body:has(.room.is-away, .room.is-drawer) :is(.room-tag, .room-bubble) { visibili
   :is(.landscape--rain, .landscape--autumn, .landscape--night) { transition: none; }
 }
 
-.illustrated-drawing {
-  position: absolute; left: 620px; top: 260px; width: 440px; height: 300px;
-  pointer-events: none;
-  background: url('../assets/drawing-poses.webp') 0 0 no-repeat;
-  filter: var(--illustrated-light, brightness(1)) var(--illustrated-lamp, brightness(1));
-  visibility: hidden;
-  animation: drawing-pose 5.7s steps(1, end) infinite paused;
-}
-.stage--illustrated:has(.layer--illustrated-pose[data-head='back']) .illustrated-drawing { visibility: visible; }
-.stage--illustrated:has(.layer--illustrated-pose[data-head='back']:is([data-state='working'],[data-state='idle'])) .illustrated-drawing {
-  animation-play-state: running;
-}
-.room.is-away .illustrated-drawing { animation-play-state: paused !important; }
-@keyframes drawing-pose {
-  0%, 37%, 100% { background-position: 0 0; }
-  16%, 57% { background-position: 0 -300px; }
-  27%, 69% { background-position: 0 -600px; }
-  81%, 93% { background-position: 0 -900px; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .stage--illustrated:has(.layer--illustrated-pose[data-head='back']) .illustrated-drawing { animation: none; }
-}
+/* Every animated part contains only its character silhouette. The torso and chair
+   stay registered while the head swaps at a shared neck anchor. */
+.character-rig { position:absolute; inset:0; pointer-events:none; filter:var(--illustrated-light, brightness(1)) var(--illustrated-lamp, brightness(1)); }
+.character-part { position:absolute; display:block; max-width:none; }
+.character-head { left:710px; top:278px; width:165px; height:147px; }
+.character-body { left:660px; top:395px; width:240px; height:155px; }
+.character-arm { left:843px; top:426px; width:183px; height:92px; transform-origin:12px 12px; }
+.character-hand-shadow { left:930px; top:433px; width:95px; height:82px; }
+.character-chair-front { left:610px; top:450px; width:290px; height:110px; }
+.character-rig[data-head='back']:not(.is-paused-hands) .character-arm { animation:character-draw 3.6s ease-in-out infinite; }
+@keyframes character-draw { 0%,40%,100% { transform:rotate(0deg); } 14%,66% { transform:rotate(.22deg); } 26%,78% { transform:rotate(-.16deg); } }
+.room.is-away .character-arm { animation-play-state:paused !important; }
+@media (prefers-reduced-motion:reduce) { .character-rig .character-arm { animation:none !important; } }
 
 .illustrated-window-bough {
   position: absolute; left: 34px; top: 0; width: 320px; height: 165px;

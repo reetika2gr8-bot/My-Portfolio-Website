@@ -4,7 +4,7 @@ import { steamArtwork, plantArtwork } from './illustratedMotion.js';
 import nightUrl from '../assets/window-night.webp';
 import autumnUrl from '../assets/window-autumn.webp';
 import landscapeUrl from '../assets/window-landscape.webp';
-import lampOffUrl from '../assets/rainy-room-lamp-off.webp';
+import lampOffUrl from '../assets/character-rig/room-clean-off.webp';
 /**
  * ROOM ASSEMBLY — builds the layered scene on the stage, back to front:
  *
@@ -19,7 +19,7 @@ import lampOffUrl from '../assets/rainy-room-lamp-off.webp';
  * CAPS = full-stage painted layers from ASSETS.layers (or placeholders).
  */
 import { ASSETS } from '../config/assets.js';
-import { ROOM_ILLUSTRATION, ROOM_TURN_POSE, ROOM_EXPRESSIONS, PAINTED_CAT } from '../config/illustratedRoom.js';
+import { ROOM_ILLUSTRATION, ROOM_TURN_POSE, ROOM_EXPRESSIONS, CHARACTER_RIG, PAINTED_CAT } from '../config/illustratedRoom.js';
 import { resolveArt } from '../core/assetLoader.js';
 import { el } from '../core/dom.js';
 import { backgroundSvg } from './art/background.js';
@@ -133,7 +133,6 @@ export async function buildRoom(stage) {
       refs.illustrated = true;
       refs.clock.classList.add('desk-clock--illustrated');
       refs.hotspotsMid.insertAdjacentHTML('beforebegin', steamArtwork);
-      mid.insertBefore(el('div', { class: 'illustrated-drawing', 'aria-hidden': 'true' }), refs.hotspotsMid);
       refs.hotspotsMid.insertAdjacentHTML("beforebegin", plantArtwork);
       mid.insertBefore(el('span', {
         class: 'illustrated-monitor-label', 'aria-hidden': 'true',
@@ -151,24 +150,16 @@ export async function buildRoom(stage) {
   }
 
   if (refs.illustrated && ROOM_TURN_POSE) {
-    const pose = layerImg('layer--illustrated-pose');
-    pose.src = ROOM_TURN_POSE;
-    const expressions = await Promise.all(Object.entries(ROOM_EXPRESSIONS).map(async ([name, url]) => {
-      const frame = new Image();
-      frame.src = url;
-      try {
-        await frame.decode();
-        return [name, frame.src];
-      } catch (error) {
-        console.warn(`The illustrated ${name} expression could not load.`, error);
-        return null;
-      }
-    }));
-    await pose.decode().then(() => {
-      mid.insertBefore(pose, refs.hotspotsMid);
-      refs.illustratedPose = pose;
-      refs.illustratedExpressions = Object.fromEntries(expressions.filter(Boolean));
-    }).catch((error) => console.warn('The illustrated character pose could not load.', error));
+    const pose = el('div', { class: 'character-rig', 'aria-hidden': 'true' });
+    for (const name of ['hand-shadow', 'arm', 'head-back', 'body', 'chair-front']) {
+      const img = el('img', { class: `character-part character-${name === 'head-back' ? 'head' : name}`, src: CHARACTER_RIG[name], alt: '' });
+      pose.append(img);
+    }
+    await Promise.all([...pose.querySelectorAll('img')].map(img => img.decode()));
+    await Promise.all(Object.values(ROOM_EXPRESSIONS).map(async url => { const img = new Image(); img.src = url; await img.decode(); }));
+    mid.insertBefore(pose, refs.hotspotsMid);
+    refs.illustratedPose = pose;
+    refs.illustratedExpressions = { ...ROOM_EXPRESSIONS, back: CHARACTER_RIG['head-back'] };
   }
 
   await Promise.all(jobs);

@@ -26,13 +26,14 @@ export class SvgCharacterRenderer {
 export class IllustratedCharacterRenderer extends SvgCharacterRenderer {
   constructor(root, expressions) {
     super(root);
-    this.defaultPose = root.src;
+    this.headImage = root.querySelector('.character-head');
+    this.defaultPose = this.headImage.src;
     this.expressions = expressions;
   }
 
   show(state, { head, expr } = {}) {
-    const url = this.expressions[head === 'three' ? 'profile' : expr] ?? this.defaultPose;
-    if (head !== 'back' && this.root.src !== url) this.root.src = url;
+    const url = this.expressions[head === 'back' ? 'back' : head === 'three' ? 'profile' : expr] ?? this.defaultPose;
+    if (this.headImage.src !== url) this.headImage.src = url;
     super.show(state, { head, expr });
   }
 }

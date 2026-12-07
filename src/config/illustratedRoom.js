@@ -2,18 +2,18 @@ import { ANCHORS, OBJECTS } from './objects.js';
 
 // A full 16:9 illustration, fitted to the same stage as the original layered room.
 export const ROOM_ILLUSTRATION = Object.values(import.meta.glob(
-  '../assets/rainy-room.{webp,png,jpg,jpeg}', { eager: true, import: 'default', query: '?url' },
+  '../assets/character-rig/room-clean.webp', { eager: true, import: 'default', query: '?url' },
 ))[0];
 
 export const ROOM_TURN_POSE = Object.values(import.meta.glob(
-  '../assets/character-poses/neutral.webp', { eager: true, import: 'default', query: '?url' },
+  '../assets/character-rig/head-neutral.webp', { eager: true, import: 'default', query: '?url' },
 ))[0];
 
-const expressionFiles = import.meta.glob('../assets/character-poses/*.webp', {
+const expressionFiles = import.meta.glob('../assets/character-rig/head-*.webp', {
   eager: true, import: 'default', query: '?url',
 });
 export const ROOM_EXPRESSIONS = Object.fromEntries(Object.entries(expressionFiles).map(
-  ([path, url]) => [path.split('/').at(-1).replace('.webp', ''), url],
+  ([path, url]) => [path.split('/').at(-1).replace('.webp', '').replace('head-', ''), url],
 ));
 
 export const ROOM_DRAWER_ART = Object.values(import.meta.glob(
@@ -61,3 +61,5 @@ export const ILLUSTRATED_ANCHORS = {
   plant: { x: 330, y: 534 },
   poster: { x: 879, y: 147 },
 };
+
+export const CHARACTER_RIG = Object.fromEntries(Object.entries(import.meta.glob('../assets/character-rig/*.webp', { eager: true, import: 'default', query: '?url' })).map(([path,url]) => [path.split('/').at(-1).replace('.webp',''),url]));
