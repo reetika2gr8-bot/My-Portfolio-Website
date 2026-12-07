@@ -87,14 +87,28 @@ export class Weather {
   step(dt) {
     const rc = this.cfg.rain;
     if (this.level.rain > 0.01) {
-      const speed = rc?.speed || 900, slant = rc?.slant ?? 0.12;
+      const speed = rc?.speed || 900;
+      const slant = (rc?.slant ?? 0.12) + (Math.sin(this.t * 0.8) + Math.sin(this.t * 1.7)) * 0.035;
       for (const d of this.rain) {
         d.y += speed * d.v * dt; d.x += speed * d.v * slant * dt;
         if (d.y > GLASS.h + 20) Object.assign(d, this.newDrop(false));
       }
       for (const g of this.droplets) {
-        if (g.slide > 0) { g.y += g.vy * dt; g.slide -= dt; if (g.y > GLASS.h) { g.y = -5; g.x = Math.random() * GLASS.w; } }
-        else if (Math.random() < 0.0015) { g.slide = 1 + Math.random() * 2; g.vy = 30 + Math.random() * 50; }
+        if (g.slide > 0) { g.vy += dt * 22; g.y += g.vy * dt; g.slide -= dt; if (g.y > GLASS.h) { g.y = -5; g.x = Math.random() * GLASS.w; } }
+        else if (Math.random() < dt * 0.15) { g.slide = 1 + Math.random() * 2; g.vy = 30 + Math.random() * 50; }
+      }
+      for (const drop of this.droplets) {
+        if (drop.slide <= 0 || drop.r >= 4.5) continue;
+        const resting = this.droplets.find((other) => other.slide <= 0 &&
+          Math.hypot(other.x - drop.x, other.y - drop.y) < drop.r + other.r);
+        if (!resting) continue;
+        drop.r = Math.min(4.5, Math.hypot(drop.r, resting.r));
+        drop.slide += 0.12;
+        resting.x = Math.random() * GLASS.w;
+        resting.y = -4;
+        resting.r = 0.9 + Math.random() * 1.1;
+        resting.slide = 0.7;
+        resting.vy = 10 + Math.random() * 20;
       }
     }
     if (this.level.leaves > 0.01) {
@@ -183,8 +197,8 @@ export class Weather {
         c.fillStyle = `rgba(255,255,255,${(0.45 * a).toFixed(3)})`;
         c.beginPath(); c.arc(g.x - g.r * 0.3, g.y - g.r * 0.35, g.r * 0.35, 0, 6.283); c.fill();
         if (g.slide > 0) {
-          c.strokeStyle = `rgba(200,215,230,${(0.18 * a).toFixed(3)})`; c.lineWidth = g.r * 0.8;
-          c.beginPath(); c.moveTo(g.x, g.y - 24); c.lineTo(g.x, g.y); c.stroke();
+          c.strokeStyle = `rgba(200,215,230,${(0.30 * a).toFixed(3)})`; c.lineWidth = g.r * 0.8;
+          c.beginPath(); c.moveTo(g.x, g.y - Math.min(34, g.vy * 0.29)); c.lineTo(g.x, g.y); c.stroke();
         }
       }
     }

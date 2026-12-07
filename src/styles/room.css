@@ -160,7 +160,7 @@
 .bubble--cat .bubble__inner { background: #f3dcb6; }
 
 /* A full-scene illustration includes its own props, figures, and lighting. */
-.stage--illustrated :is(.depth--sky, .depth--mid > .layer:not(.layer--illustration, .layer--illustrated-pose),
+.stage--illustrated :is(.depth--sky, .depth--mid > .layer:not(.layer--illustration, .layer--illustrated-pose, .layer--lamp-off),
   .depth--front > .layer:not(.layer--illustrated-cat), .layer--lighting, .desk-clock:not(.desk-clock--illustrated)) { visibility: hidden; }
 .stage--illustrated :is(.layer--illustration, .layer--illustrated-pose, .layer--illustrated-cat, .illustrated-monitor-label, .desk-clock--illustrated) {
   transition: filter var(--amb-t) ease;
@@ -173,7 +173,7 @@
   width: 300px;
   height: 225px;
   opacity: 0;
-  transition: filter var(--amb-t) ease, opacity 120ms ease;
+  transition: filter var(--amb-t) ease, opacity 0s;
 }
 .stage--illustrated .layer--illustrated-pose:is([data-head='three'], [data-head='front']) { opacity: 1; }
 @media (prefers-reduced-motion: reduce) {
@@ -205,16 +205,17 @@
 }
 .stage--illustrated .hotspot[data-id='monitor'] .hotspot__tag { display: none; }
 .desk-clock--illustrated {
-  left: 456px;
-  top: 482px;
-  width: 84px;
-  height: 27px;
+  left: 450px;
+  top: 467px;
+  width: 75px;
+  height: 24px;
+  transform: skewY(-2deg);
   border: 2px solid #191f1c;
   border-radius: 5px;
   background: linear-gradient(145deg, #31433e, #13211e 53%, #0c1818);
   box-shadow: inset 0 1px 1px #adc5ad60, 0 4px 0 #211711, 1px 7px 5px #1c120d80;
   color: #ffc785;
-  font-size: 21px;
+  font-size: 18px;
 }
 .stage--illustrated .layer--illustrated-cat {
   left: 1354px;
@@ -233,4 +234,101 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .layer--illustrated-cat[data-state]:not(.is-hidden) { animation: none; scale: none; }
+}
+
+.room-tag, .room-bubble {
+  position: fixed;
+  z-index: 21;
+  pointer-events: none;
+  max-width: min(280px, calc(100vw - 40px));
+}
+.room-tag {
+  font: 700 21px/1.1 var(--hand);
+  padding: 5px 12px;
+  color: var(--ink);
+  background: var(--paper);
+  border-radius: 3px 6px 3px 5px;
+  box-shadow: 0 5px 12px #0005;
+}
+.room-bubble-anchor { position: absolute; }
+.room-bubble { transform: none; }
+.room-bubble .bubble__inner { margin: 0; max-width: min(280px, calc(100vw - 40px)); }
+.room-bubble .bubble__inner::after { left: var(--pointer-x, 50%); }
+.room-bubble.annotation--below .bubble__inner::after { top: -7px; bottom: auto; }
+
+/* Display surface corners on the painted stage: (471,295), (695,304), (697,433), (475,445). */
+.illustrated-monitor-label {
+  left: 471px;
+  top: 295px;
+  width: 224px;
+  height: 150px;
+  display: grid;
+  place-content: center;
+  transform-origin: top left;
+  transform: matrix3d(1.16349,.04675,0,.00072987,.02687,1.00754,0,.00005024,0,0,1,0,0,0,0,1);
+  color: #d8eddf;
+  text-shadow: 0 1px 2px #102e33;
+  filter: none !important;
+  font-size: 21px;
+}
+.stage--illustrated:has(.hotspot[data-id='monitor']:is(:hover,:focus-visible)) .illustrated-monitor-label {
+  color: #f1fff5;
+  background: #73b9a31a;
+}
+.stage--illustrated .hotspot[data-id='monitor']::before { display: none; }
+.is-lamp-off .desk-clock--illustrated { color: #eab97f; }
+
+.layer--lamp-off {
+  opacity: 0;
+  transition: opacity var(--amb-t) ease;
+  mask-image: radial-gradient(ellipse 75% 88% at 74% 45%, #000 42%, transparent 100%);
+}
+.is-lamp-off .layer--lamp-off { opacity: .97; }
+[data-ambience='sunny-afternoon'] .is-lamp-off .layer--lamp-off { opacity: .48; }
+[data-ambience='autumn-wind'] .is-lamp-off .layer--lamp-off { opacity: .73; }
+.is-lamp-off .stage--illustrated { --illustrated-lamp: brightness(.57) saturate(.69); }
+[data-ambience='sunny-afternoon'] .is-lamp-off .stage--illustrated { --illustrated-lamp: brightness(.94); }
+
+.illustrated-window-scenery, .illustrated-rain-branches, .stage--illustrated .weather-window {
+  position: absolute;
+  left: 52px;
+  top: 0;
+  width: 331px;
+  height: 499px;
+  clip-path: path('M 121 0 H 230 V 115 L 100 78 Z M 240 0 H 292 L 302 131 L 240 117 Z M 98 89 L 230 126 V 333 L 36 330 Z M 240 129 L 304 143 L 318 334 L 240 333 Z M 42 342 L 230 345 V 414 L 153 405 L 127 457 L 17 487 Z M 240 345 L 320 347 L 326 463 L 264 477 L 264 420 L 240 414 Z');
+}
+.illustrated-window-scenery, .illustrated-window-spill { pointer-events: none; }
+.illustrated-window-scenery .sky { inset: 0 !important; width: 100% !important; height: 100% !important; }
+.stage--illustrated .weather-window { opacity: .86; }
+.illustrated-window-spill {
+  position: absolute; inset: 0;
+  background: radial-gradient(ellipse at 15% 47%, var(--window-spill, transparent), transparent 59%);
+  mix-blend-mode: screen;
+}
+[data-ambience='sunny-afternoon'] .illustrated-window-spill { --window-spill: #ffbb695e; }
+[data-ambience='autumn-wind'] .illustrated-window-spill { --window-spill: #e3954c48; }
+[data-ambience='late-night'] .illustrated-window-spill { --window-spill: #4769bc35; }
+[data-ambience='dreamy-starlight'] .illustrated-window-spill { --window-spill: #7b92df42; }
+
+body:has(.room.is-away, .room.is-drawer) :is(.room-tag, .room-bubble) { visibility: hidden; }
+.room.is-away .illustrated-window-spill { opacity: .5; }
+@media (prefers-reduced-motion: reduce) {
+  .layer--lamp-off, .illustrated-window-scenery .sky { transition-duration: 0s; }
+}
+
+.illustrated-rain-branches { display: none; pointer-events: none; }
+[data-ambience='rainy-evening'] .illustrated-rain-branches { display: block; }
+.rain-branch { position: absolute; transform-origin: 0 0; opacity: .8; }
+.rain-branch--upper { left: 110px; top: 0; animation: branch-sway 9s ease-in-out infinite; }
+.rain-branch--lower { left: 69px; top: 121px; animation: branch-sway 13s -4s ease-in-out infinite; }
+@keyframes branch-sway {
+  0%, 36%, 100% { rotate: 0deg; }
+  22%, 62% { rotate: .6deg; }
+  76% { rotate: -1.35deg; }
+  86% { rotate: .3deg; }
+}
+@media (prefers-reduced-motion: reduce) { .rain-branch { animation: none; } }
+
+.stage--illustrated :is(.layer--illustration, .layer--lamp-off) {
+  filter: var(--illustrated-light, brightness(1));
 }

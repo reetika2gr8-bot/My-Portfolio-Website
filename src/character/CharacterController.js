@@ -31,7 +31,7 @@ export class IllustratedCharacterRenderer extends SvgCharacterRenderer {
   }
 
   show(state, { head, expr } = {}) {
-    const url = this.expressions[expr] ?? this.defaultPose;
+    const url = this.expressions[head === 'three' ? 'profile' : expr] ?? this.defaultPose;
     if (head !== 'back' && this.root.src !== url) this.root.src = url;
     super.show(state, { head, expr });
   }

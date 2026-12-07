@@ -43,3 +43,10 @@
 
 .scratch-overlay--painted .scratch__shadow { fill: #16292bdd; }
 .scratch-overlay--painted .scratch__core { fill: #ffe4b7; opacity: 0.9; }
+
+.scratch-overlay--painted .scratch__shadow { fill: #12252a96; }
+.scratch-overlay--painted .scratch__core { fill: #e9faf2; opacity: .62; }
+.layer--illustrated-cat.is-crouch:not(.is-hidden) { scale: 1.025 .94; }
+@media (prefers-reduced-motion: reduce) {
+  .layer--illustrated-cat.is-crouch:not(.is-hidden) { scale: none; }
+}

@@ -7,8 +7,24 @@ import { wait, rand, cycler } from '../core/dom.js';
 import { motion } from '../core/motion.js';
 
 export class SvgCatRenderer {
-  constructor(root) { this.root = root; }
-  show(state) { this.root.dataset.state = state; }
+  constructor(root, painted) {
+    this.root = root;
+    this.painted = painted?.awake ? {
+      awake: new URL(painted.awake, document.baseURI).href,
+      sleeping: root.src,
+    } : null;
+    if (this.painted) {
+      const frame = new Image();
+      frame.src = this.painted.awake;
+    }
+  }
+  show(state) {
+    this.root.dataset.state = state;
+    if (this.painted) {
+      const next = (state === 'alert' || state === 'grumpy') ? this.painted.awake : this.painted.sleeping;
+      if (next && this.root.src !== next) this.root.src = next;
+    }
+  }
   flag(name, on) { this.root.classList.toggle(name, on); }
 }
 

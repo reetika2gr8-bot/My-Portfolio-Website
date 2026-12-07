@@ -5,6 +5,7 @@
  */
 import { ANCHORS } from '../config/objects.js';
 import { el } from '../core/dom.js';
+import { trackRoomAnnotation } from '../ui/roomAnnotation.js';
 import { motion } from '../core/motion.js';
 
 export class Dialogue {
@@ -19,12 +20,13 @@ export class Dialogue {
     const a = typeof anchorKey === 'object' ? anchorKey : this.anchors[anchorKey] || this.anchors.character;
     if (typeof anchorKey === 'object') anchorKey = 'custom';
     const prev = this.active.get(anchorKey);
-    if (prev) { clearTimeout(prev.timer); prev.node._stopTyping?.(); prev.node.remove(); }
+    if (prev) { clearTimeout(prev.timer); prev.cleanup(); }
 
-    const flip = a.x > 1300 ? 'is-left' : a.x < 300 ? 'is-right' : '';
-    const node = el('div', { class: `bubble ${flip} bubble--${speaker || anchorKey}` });
-    node.style.left = a.x + 'px';
-    node.style.top = a.y + 'px';
+    const anchor = el('span', { class: 'room-bubble-anchor' });
+    Object.assign(anchor.style, { left: a.x + 'px', top: a.y + 'px' });
+    this.layer.appendChild(anchor);
+    const node = el('div', { class: `bubble room-bubble bubble--${speaker || anchorKey}`, 'aria-hidden': 'true' });
+    const cleanup = () => { node._stopTyping?.(); node.remove(); anchor.remove(); };
     node.innerHTML = `<span class="bubble__inner">${label ? '<b class="bubble__label"></b>' : ''}<span class="bubble__text"></span></span>`;
     if (label) node.querySelector('.bubble__label').textContent = label;
     const textEl = node.querySelector('.bubble__text');
@@ -42,16 +44,17 @@ export class Dialogue {
       let typing = setTimeout(tick, 160);
       node._stopTyping = () => clearTimeout(typing);
     } else textEl.textContent = text;
-    this.layer.appendChild(node);
+    document.body.appendChild(node);
+    trackRoomAnnotation(node, () => anchor.getBoundingClientRect(), () => node.isConnected);
     requestAnimationFrame(() => node.classList.add('is-in'));
 
     const timer = setTimeout(() => {
       node.classList.remove('is-in');
       node.classList.add('is-out');
-      setTimeout(() => node.remove(), 400);
+      setTimeout(cleanup, 400);
       this.active.delete(anchorKey);
     }, duration);
-    this.active.set(anchorKey, { node, timer });
+    this.active.set(anchorKey, { cleanup, timer });
 
     if (this.live) {
       this.live.textContent = '';

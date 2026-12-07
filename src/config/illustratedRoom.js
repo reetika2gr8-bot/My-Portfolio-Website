@@ -38,7 +38,7 @@ const bounds = {
   radio: [172, 408, 141, 107],
   cat: [1355, 580, 152, 80],
   coffee: [1115, 422, 68, 70],
-  clock: [456, 482, 84, 30],
+  clock: [450, 467, 75, 27],
   lamp: [1061, 267, 117, 94],
   poster: [679, 16, 262, 153],
   drawer: [1033, 535, 211, 89],
@@ -57,7 +57,7 @@ export const ILLUSTRATED_ANCHORS = {
   character: { x: 824, y: 320 },
   cat: { x: 1428, y: 578 },
   coffee: { x: 1148, y: 427 },
-  clock: { x: 498, y: 477 },
+  clock: { x: 487, y: 462 },
   plant: { x: 330, y: 534 },
   poster: { x: 879, y: 147 },
 };

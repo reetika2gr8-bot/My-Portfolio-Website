@@ -1,3 +1,6 @@
+import rainBranchUpper from '../assets/rain-branch-upper.webp';
+import rainBranchLower from '../assets/rain-branch-lower.webp';
+import lampOffUrl from '../assets/rainy-room-lamp-off.webp';
 /**
  * ROOM ASSEMBLY — builds the layered scene on the stage, back to front:
  *
@@ -102,6 +105,22 @@ export async function buildRoom(stage) {
     try {
       await illustration.decode();
       mid.prepend(illustration);
+      const lampOff = layerImg('layer--lamp-off');
+      lampOff.src = lampOffUrl;
+      illustration.after(lampOff);
+      await lampOff.decode().catch(() => {});
+      const daylight = el('div', { class: 'illustrated-window-scenery', 'aria-hidden': 'true' });
+      for (const [name, scene] of Object.entries(refs.skies)) {
+        if (name !== 'rainy') daylight.append(scene);
+      }
+      mid.insertBefore(daylight, refs.windowCanvas);
+      const branches = el('div', { class: 'illustrated-rain-branches', 'aria-hidden': 'true' });
+      branches.append(
+        el('img', { class: 'rain-branch rain-branch--upper', src: rainBranchUpper, alt: '' }),
+        el('img', { class: 'rain-branch rain-branch--lower', src: rainBranchLower, alt: '' }),
+      );
+      mid.insertBefore(branches, refs.windowCanvas);
+      mid.insertBefore(el('div', { class: 'illustrated-window-spill', 'aria-hidden': 'true' }), refs.windowCanvas);
       Object.assign(refs.windowCanvas.style, { left: '52px', top: '0', width: '331px', height: '499px' });
       stage.classList.add('stage--illustrated');
       refs.illustrated = true;

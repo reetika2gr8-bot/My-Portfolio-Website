@@ -212,6 +212,12 @@ export class CatPounce {
         { paw: 'r', fx: 0.86, fy: 0.66, angle: 2.12 },
         { paw: 'l', fx: 0.12, fy: 0.72, angle: 1.22 },
       ].map((s) => ({ ...s, cx: vw * s.fx, cy: vh * s.fy }));
+      if (this.painted) {
+        for (const [index, swipe] of swipes.entries()) {
+          swipe.cx = this.to.x + this.W * (swipe.paw === 'l' ? -0.28 : 0.32);
+          swipe.cy = this.to.y + this.H * (index % 2 ? 0.03 : 0.15);
+        }
+      }
       const beat = motion.reduced ? 0 : 150;
       swipes.forEach((s, i) => this.later(() => {
         const dir = s.paw === 'l' ? 1 : -1;
@@ -230,7 +236,7 @@ export class CatPounce {
           ));
         }
         this.later(() => {
-          this.scratches?.swipe({ cx: s.cx, cy: s.cy, length: diag * (0.42 + Math.random() * 0.1), angle: s.angle + (Math.random() - 0.5) * 0.15, gap: Math.max(12, short * 0.05), width: Math.max(6, short * 0.016) });
+          this.scratches?.swipe({ cx: s.cx, cy: s.cy, length: (this.painted ? Math.min(this.W, this.H) * 0.42 : diag * (0.42 + Math.random() * 0.1)), angle: s.angle + (Math.random() - 0.5) * 0.15, gap: this.painted ? Math.max(5, this.W * 0.026) : Math.max(12, short * 0.05), width: this.painted ? Math.max(1.8, this.W * 0.007) : Math.max(6, short * 0.016) });
           this.sound('scratch');
           if (!motion.reduced) this.shake(5, 120);
         }, motion.reduced ? 0 : 60);

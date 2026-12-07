@@ -73,7 +73,7 @@ async function init() {
 
   // --- cat
   const catRoot = refs.illustratedCat ?? refs.cat.querySelector('.cat');
-  const catRenderers = [new SvgCatRenderer(catRoot)];
+  const catRenderers = [new SvgCatRenderer(catRoot, refs.illustratedCat ? PAINTED_CAT : undefined)];
   if (!refs.illustrated && ASSETS.cat.sprites) {
     const sr = new SpriteRenderer(refs.depths[2], ASSETS.cat.sprites, 'sprite--cat');
     catRenderers.push(sr);
