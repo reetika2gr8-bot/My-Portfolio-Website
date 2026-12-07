@@ -158,3 +158,79 @@
 .bubble.is-in .bubble__inner { opacity: 1; translate: 0 0; scale: 1; }
 .bubble.is-out .bubble__inner { opacity: 0; translate: 0 -6px; }
 .bubble--cat .bubble__inner { background: #f3dcb6; }
+
+/* A full-scene illustration includes its own props, figures, and lighting. */
+.stage--illustrated :is(.depth--sky, .depth--mid > .layer:not(.layer--illustration, .layer--illustrated-pose),
+  .depth--front > .layer:not(.layer--illustrated-cat), .layer--lighting, .desk-clock:not(.desk-clock--illustrated)) { visibility: hidden; }
+.stage--illustrated :is(.layer--illustration, .layer--illustrated-pose, .layer--illustrated-cat, .illustrated-monitor-label, .desk-clock--illustrated) {
+  transition: filter var(--amb-t) ease;
+  filter: var(--illustrated-light, brightness(1)) var(--illustrated-lamp, brightness(1));
+}
+/* The transparent pose is a 300 × 225 crop starting at (640, 245) on the stage. */
+.stage--illustrated .layer--illustrated-pose {
+  left: 640px;
+  top: 245px;
+  width: 300px;
+  height: 225px;
+  opacity: 0;
+  transition: filter var(--amb-t) ease, opacity 120ms ease;
+}
+.stage--illustrated .layer--illustrated-pose:is([data-head='three'], [data-head='front']) { opacity: 1; }
+@media (prefers-reduced-motion: reduce) {
+  .stage--illustrated .layer--illustrated-pose { transition: none; }
+}
+
+.stage--illustrated .weather-window {
+  clip-path: polygon(35% 0, 92% 0, 100% 100%, 78% 100%, 78% 82%, 65% 78%,
+    44% 79%, 34% 83%, 34% 100%, 0 100%, 8% 73%, 12% 58%, 23% 38%);
+  opacity: 0.48;
+}
+[data-ambience='sunny-afternoon'] .stage--illustrated { --illustrated-light: brightness(1.13) saturate(1.05); }
+[data-ambience='late-night'] .stage--illustrated { --illustrated-light: brightness(0.68) saturate(0.85); }
+[data-ambience='autumn-wind'] .stage--illustrated { --illustrated-light: sepia(0.2) brightness(0.95); }
+[data-ambience='dreamy-starlight'] .stage--illustrated { --illustrated-light: hue-rotate(13deg) brightness(0.86); }
+.is-lamp-off .stage--illustrated { --illustrated-lamp: brightness(0.76) saturate(0.82); }
+
+.illustrated-monitor-label {
+  position: absolute;
+  left: 496px;
+  top: 346px;
+  width: 171px;
+  text-align: center;
+  color: #eff9eb;
+  font: 700 23px/1.15 var(--display);
+  letter-spacing: 0.02em;
+  text-shadow: 0 2px 5px #081d24, 0 0 15px #12373a;
+  pointer-events: none;
+}
+.stage--illustrated .hotspot[data-id='monitor'] .hotspot__tag { display: none; }
+.desk-clock--illustrated {
+  left: 456px;
+  top: 482px;
+  width: 84px;
+  height: 27px;
+  border: 2px solid #191f1c;
+  border-radius: 5px;
+  background: linear-gradient(145deg, #31433e, #13211e 53%, #0c1818);
+  box-shadow: inset 0 1px 1px #adc5ad60, 0 4px 0 #211711, 1px 7px 5px #1c120d80;
+  color: #ffc785;
+  font-size: 21px;
+}
+.stage--illustrated .layer--illustrated-cat {
+  left: 1354px;
+  top: 579px;
+  width: 152px;
+  height: 83px;
+  transform-origin: 66% 90%;
+}
+.layer--illustrated-cat[data-state='sleeping']:not(.is-hidden) {
+  animation: illustrated-breath 3.8s ease-in-out infinite;
+}
+.layer--illustrated-cat[data-state='alert']:not(.is-hidden) { scale: 1.015 1.05; }
+.layer--illustrated-cat.is-crouch:not(.is-hidden) { animation: catWiggle 0.18s ease-in-out infinite; }
+@keyframes illustrated-breath {
+  50% { scale: 1.015 1.05; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .layer--illustrated-cat[data-state]:not(.is-hidden) { animation: none; scale: none; }
+}

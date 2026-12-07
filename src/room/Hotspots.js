@@ -5,9 +5,9 @@
 import { OBJECTS } from '../config/objects.js';
 import { el } from '../core/dom.js';
 
-export function buildHotspots({ mid, front }, onAction) {
+export function buildHotspots({ mid, front }, onAction, objects = OBJECTS) {
   const map = {};
-  for (const o of OBJECTS) {
+  for (const o of objects) {
     const b = el('button', {
       type: 'button',
       class: `hotspot hotspot--${o.shape} ${o.quiet ? 'hotspot--quiet' : ''}`,

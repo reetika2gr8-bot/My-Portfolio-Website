@@ -21,6 +21,7 @@
   width: min(94vw, 980px, calc((100vh - 190px) * 1.5625));
   display: flex; flex-direction: column; transform-origin: 50% 65%; outline: none;
 }
+.dv__drawer-slot { display: contents; }
 .dv__drawer { position: relative; width: 100%; aspect-ratio: 1000 / 640; }
 .dv-box { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .dv__floor { position: absolute; inset: 0; }
@@ -174,4 +175,75 @@
   .dv__scrap { max-width: 92%; margin-bottom: -14px; }
   .dv__shut { top: auto; bottom: calc(100% + 6px); }
   .dv__stage { bottom: max(8px, env(safe-area-inset-bottom)); }
+}
+
+/* The illustrated drawer shares the room's ink edges and warm desk lighting. */
+.dv--illustrated .dv__backdrop {
+  background: radial-gradient(ellipse at 58% 72%, #17131040, #111b22a8);
+}
+.dv--illustrated .dv__scrap,
+.dv--illustrated .dv__shut {
+  background: #ead9b8;
+  border: 1px solid #503624;
+}
+.dv--illustrated .dv__front { height: 17%; }
+.dv--illustrated .dv__knob {
+  border: 1px solid #342111;
+  background: radial-gradient(circle at 35% 28%, #ffe0a0 2%, #d59a41 30%, #8c521e 65%, #422a13 92%);
+}
+.dv--illustrated .dobj__art {
+  filter: drop-shadow(0 1px 0 #36241b) drop-shadow(-2px 3px 2px #20160f75) saturate(0.88);
+}
+
+/* Keep the controls above the art, with room for the whole drawer on short screens. */
+.dv--illustrated .dv__stage {
+  --drawer-width: min(calc(100vw - 28px), 980px);
+  width: var(--drawer-width);
+  height: min(calc(100dvh - 28px), calc(var(--drawer-width) * 0.64 + 154px));
+  top: 50%;
+  bottom: auto;
+  translate: -50% -50%;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: auto minmax(0, 1fr);
+  align-items: start;
+  gap: 8px 10px;
+}
+.dv--illustrated .dv__scrap {
+  max-width: min(560px, 100%);
+  margin: 8px 0 0 6px;
+  padding: 8px 12px 10px;
+}
+.dv--illustrated .dv__shut {
+  position: relative;
+  top: auto;
+  right: auto;
+  bottom: auto;
+  margin: 8px 6px 0 0;
+  white-space: nowrap;
+}
+.dv--illustrated .dv__drawer-slot {
+  grid-column: 1 / -1;
+  align-self: stretch;
+  display: grid;
+  place-items: start center;
+  container-type: size;
+}
+.dv--illustrated .dv__drawer {
+  width: min(100%, 156.25cqh);
+  aspect-ratio: 1000 / 640;
+}
+.dv--illustrated .dv-box {
+  border-radius: 6px;
+  overflow: hidden;
+  box-shadow: 0 10px 24px #17100d70;
+}
+.dv--illustrated :is(.dobj, .dcharm) { --os: 1; }
+
+@media (max-width: 520px) {
+  .dv--illustrated .dv__scrap { margin-left: 3px; }
+  .dv--illustrated .dv__shut { margin-right: 3px; }
+  .dv--illustrated .dv__shut span { display: none; }
+  .dv--illustrated .dobj::after { inset: -6px; }
+  .dv--illustrated :is(.dv__snoop, .dv__msg) { font-size: 17px; }
 }

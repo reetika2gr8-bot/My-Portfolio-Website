@@ -31,10 +31,17 @@ export function backgroundSvg() {
   let floor = `<rect x="0" y="758" width="1600" height="142" fill="url(#${P}-floor)"/>`;
   for (let i = -14; i <= 14; i++) {
     const xt = 800 + i * 64, xb = 800 + i * 150;
+    const joint = [0.23, 0.69, 0.42, 0.86][Math.abs(i) % 4];
+    const jx = xt + (xb - xt) * joint;
+    const jy = 760 + 140 * joint;
+    if (i % 2 === 0) {
+      floor += `<path d="M${xt} 760 h64 L${xb + 150} 900 H${xb} Z" fill="#b57d54" opacity="0.08"/>`;
+    }
+    floor += `<path d="M${jx} ${jy} h${64 + 86 * joint}" stroke="#25160f" stroke-width="1.5" opacity="0.54"/>`;
     floor += `<path d="M${xt} 760 L${xb} 900" stroke="#160d08" stroke-width="2.2" opacity="0.7"/>`;
     floor += `<path d="M${xt + 3} 760 L${xb + 6} 900" stroke="#8a5a36" stroke-width="1" opacity="0.18"/>`;
   }
-  for (const y of [790, 832, 884]) floor += `<path d="M0 ${y} L1600 ${y}" stroke="#160d08" stroke-width="1" opacity="0.25"/>`;
+  floor += `<rect y="760" width="1600" height="48" fill="url(#${P}-floorContact)"/>`;
 
   // ---- window frame (glass is a hole in the wall group)
   const windowFrame = `
@@ -192,6 +199,8 @@ export function backgroundSvg() {
   <defs>
     ${paintFilters(P, { wobble: 3.5 })}
     <linearGradient id="${P}-floor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a3122"/><stop offset="1" stop-color="#3a2518"/></linearGradient>
+    <linearGradient id="${P}-floorContact" x2="0" y2="1"><stop stop-color="#211512" stop-opacity="0.72"/><stop offset="1" stop-color="#211512" stop-opacity="0"/></linearGradient>
+    <linearGradient id="${P}-wallDepth" x2="0" y2="1"><stop stop-color="#161e32" stop-opacity="0.34"/><stop offset="0.52" stop-color="#161e32" stop-opacity="0"/><stop offset="1" stop-color="#171e30" stop-opacity="0.53"/></linearGradient>
     <linearGradient id="${P}-frame" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#3d2718"/><stop offset="0.5" stop-color="#5e3a24"/><stop offset="1" stop-color="#3a2416"/></linearGradient>
     <linearGradient id="${P}-sill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8a5a36"/><stop offset="1" stop-color="#4e301d"/></linearGradient>
     <linearGradient id="${P}-shelf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8a5a36"/><stop offset="1" stop-color="#4a2c1a"/></linearGradient>
@@ -209,6 +218,7 @@ export function backgroundSvg() {
     <g mask="url(#${P}-winHole)">
       <rect width="1600" height="900" fill="${C.wall}"/>
       ${planks}
+      <rect y="40" width="1600" height="712" fill="url(#${P}-wallDepth)"/>
       <ellipse cx="980" cy="440" rx="520" ry="380" fill="url(#${P}-lampWall)" style="mix-blend-mode:soft-light"/>
       <ellipse cx="1010" cy="470" rx="300" ry="230" fill="url(#${P}-lampWall)" opacity="0.35"/>
       <ellipse cx="660" cy="470" rx="220" ry="170" fill="url(#${P}-coolWall)" style="mix-blend-mode:soft-light"/>

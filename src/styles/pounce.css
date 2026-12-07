@@ -35,3 +35,11 @@
 /* speech bubble name label + typewriter */
 .bubble__label { display: block; font: 700 17px/1 var(--hand); color: var(--rust); margin-bottom: 2px; letter-spacing: 0.02em; }
 .bubble__ghost { visibility: hidden; }
+
+.pz-painted { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: contain; }
+.pz-painted--smug,
+.pounce.is-smug .pz-painted--pounce { visibility: hidden; }
+.pounce.is-smug .pz-painted--smug { visibility: visible; }
+
+.scratch-overlay--painted .scratch__shadow { fill: #16292bdd; }
+.scratch-overlay--painted .scratch__core { fill: #ffe4b7; opacity: 0.9; }

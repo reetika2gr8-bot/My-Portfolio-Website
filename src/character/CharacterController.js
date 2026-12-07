@@ -23,6 +23,20 @@ export class SvgCharacterRenderer {
   flag(name, on) { this.root.classList.toggle(name, on); }
 }
 
+export class IllustratedCharacterRenderer extends SvgCharacterRenderer {
+  constructor(root, expressions) {
+    super(root);
+    this.defaultPose = root.src;
+    this.expressions = expressions;
+  }
+
+  show(state, { head, expr } = {}) {
+    const url = this.expressions[expr] ?? this.defaultPose;
+    if (head !== 'back' && this.root.src !== url) this.root.src = url;
+    super.show(state, { head, expr });
+  }
+}
+
 export class CharacterController {
   constructor(renderers, say) {
     this.renderers = renderers;      // usually [svgRenderer] or [spriteRenderer]

@@ -7,12 +7,12 @@ import { ICONS } from '../ui/icons.js';
 import { Popup } from '../ui/Popup.js';
 
 export class AmbienceSelector {
-  constructor(layer, manager, audio, stage) {
+  constructor(layer, manager, audio, stage, anchor = { x: 404, y: 150 }) {
     this.manager = manager;
     this.audio = audio;
     this.popup = new Popup(layer, {
       className: 'note note--ambience',
-      anchor: { x: 404, y: 150 },
+      anchor,
       label: 'Change the ambience of the room',
       revealX: 300,
       stage,

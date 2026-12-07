@@ -13,6 +13,7 @@ import { SITE } from './config/site.js';
 import { ASSETS } from './config/assets.js';
 import { DIALOGUE } from './config/dialogue.js';
 import { OBJECTS, ANCHORS } from './config/objects.js';
+import { ILLUSTRATED_OBJECTS, ILLUSTRATED_ANCHORS, ROOM_DRAWER_ART, PAINTED_CAT } from './config/illustratedRoom.js';
 import { $, el, cycler } from './core/dom.js';
 import { bus } from './core/events.js';
 import { prefs } from './core/prefs.js';
@@ -23,7 +24,7 @@ import { buildRoom, enableParallax } from './room/Room.js';
 import { Weather } from './room/Weather.js';
 import { Dialogue } from './room/Dialogue.js';
 import { buildHotspots } from './room/Hotspots.js';
-import { CharacterController, SvgCharacterRenderer } from './character/CharacterController.js';
+import { CharacterController, SvgCharacterRenderer, IllustratedCharacterRenderer } from './character/CharacterController.js';
 import { CatController, SvgCatRenderer } from './cat/CatController.js';
 import { CatPounce } from './cat/CatPounce.js';
 import { DrawerExperience } from './drawer/DrawerExperience.js';
@@ -53,14 +54,17 @@ async function init() {
   const stage = new Stage(viewport, $('.sizer', roomEl), $('#stage', roomEl));
   const refs = await buildRoom($('#stage', roomEl));
 
+  const objects = refs.illustrated ? ILLUSTRATED_OBJECTS : OBJECTS;
+  const anchors = refs.illustrated ? ILLUSTRATED_ANCHORS : ANCHORS;
   const weather = new Weather(refs.windowCanvas, refs.motesCanvas);
-  const dialogue = new Dialogue(refs.bubbles, live);
+  const dialogue = new Dialogue(refs.bubbles, live, anchors);
   const say = (text, anchor, opts) => dialogue.say(text, anchor, opts);
 
   // --- character (SVG placeholder, or painted sprites if configured)
   const charRoot = refs.character.querySelector('.char');
   const charRenderers = [new SvgCharacterRenderer(charRoot)];
-  if (ASSETS.character.sprites) {
+  if (refs.illustratedPose) charRenderers.push(new IllustratedCharacterRenderer(refs.illustratedPose, refs.illustratedExpressions));
+  if (!refs.illustrated && ASSETS.character.sprites) {
     const sr = new SpriteRenderer(refs.depths[1], ASSETS.character.sprites, 'sprite--character');
     charRenderers.push(sr);
     sr.ready.then((ok) => ok && refs.character.classList.add('is-replaced'));
@@ -68,8 +72,9 @@ async function init() {
   const character = new CharacterController(charRenderers, say);
 
   // --- cat
-  const catRenderers = [new SvgCatRenderer(refs.cat.querySelector('.cat'))];
-  if (ASSETS.cat.sprites) {
+  const catRoot = refs.illustratedCat ?? refs.cat.querySelector('.cat');
+  const catRenderers = [new SvgCatRenderer(catRoot)];
+  if (!refs.illustrated && ASSETS.cat.sprites) {
     const sr = new SpriteRenderer(refs.depths[2], ASSETS.cat.sprites, 'sprite--cat');
     catRenderers.push(sr);
     sr.ready.then((ok) => ok && refs.cat.classList.add('is-replaced'));
@@ -81,9 +86,13 @@ async function init() {
   const ambience = new AmbienceManager({ room: roomEl, refs, weather, audio, character });
   ambience.apply(prefs.get('ambience', SITE.defaultAmbience), { instant: true, quiet: true });
   // the "I warned you" easter egg — owns cat pokes
-  cat.pounce = new CatPounce({ catRoot: refs.cat.querySelector('.cat'), cat, character, audio, shakeTarget: viewport, stage });
-  const selector = new AmbienceSelector(refs.popups, ambience, audio, stage);
-  const player = new MusicPlayer(refs.popups, audio, refs.desk.querySelector('.radio'), stage);
+  cat.pounce = new CatPounce({
+    catRoot, cat, character, audio, shakeTarget: viewport, stage,
+    getOrigin: refs.illustrated ? () => refs.illustratedCat ?? hotspots.cat : undefined,
+    painted: refs.illustrated ? PAINTED_CAT : undefined,
+  });
+  const selector = new AmbienceSelector(refs.popups, ambience, audio, stage, refs.illustrated ? { x: 389, y: 163 } : undefined);
+  const player = new MusicPlayer(refs.popups, audio, refs.desk.querySelector('.radio'), stage, refs.illustrated ? { x: 318, y: 355 } : undefined);
   new SoundControl(ui, audio, () => player.popup.open());
 
   // --- pages + routing
@@ -123,7 +132,7 @@ async function init() {
         character.react(DIALOGUE.character.lampOff, { hold: 2200 });
         setTimeout(() => {
           ambience.setLamp(true);
-          say(DIALOGUE.character.lampBackOn.text, 'character', { duration: 1600 });
+          character.react(DIALOGUE.character.lampBackOn, { hold: 1600 });
           lampBusy = false;
         }, 3000);
         break;
@@ -142,21 +151,26 @@ async function init() {
       default: break;
     }
   }
-  hotspots = buildHotspots({ mid: refs.hotspotsMid, front: refs.hotspotsFront }, handleAction);
+  hotspots = buildHotspots({ mid: refs.hotspotsMid, front: refs.hotspotsFront }, handleAction, objects);
   host.hotspots = hotspots;
   // "You weren't supposed to open this..." — the desk drawer + hidden-object game
-  const drawer = new DrawerExperience({ mount: app, room: roomEl, viewport, roomDrawer: refs.desk.querySelector('.room-drawer'), hotspot: hotspots.drawer, audio });
+  const drawer = new DrawerExperience({ mount: app, room: roomEl, viewport, roomDrawer: refs.desk.querySelector('.room-drawer'), hotspot: hotspots.drawer, audio, drawerArt: refs.illustrated ? ROOM_DRAWER_ART : undefined });
   bus.on('action', (a) => handleAction(a, {}));
 
   // --- desk clock
   const tick = () => {
     const d = new Date();
-    refs.clock.innerHTML = `${String(d.getHours()).padStart(2, '0')}<span class="desk-clock__colon">:</span>${String(d.getMinutes()).padStart(2, '0')}`;
+    const hours = String(d.getHours()).padStart(2, '0');
+    const minutes = String(d.getMinutes()).padStart(2, '0');
+    if (refs.clock.textContent !== `${hours}:${minutes}`) {
+      refs.clock.innerHTML = `${hours}<span class="desk-clock__colon">:</span>${minutes}`;
+    }
   };
-  tick(); setInterval(tick, 15000);
+  tick();
+  setInterval(tick, 1000);
 
   // --- extras
-  enableParallax(viewport, refs.depths, () => stage.mode === 'cover' && !motion.reduced && !host.current);
+  if (!refs.illustrated) enableParallax(viewport, refs.depths, () => stage.mode === 'cover' && !motion.reduced && !host.current);
   new AltNav(ui, { onAmbience: () => selector.open(), onMusic: () => player.popup.open() });
 
   character.start();
@@ -172,7 +186,7 @@ async function init() {
   }
 
   // handy for debugging in the console
-  window.__room = { character, cat, pounce: cat.pounce, drawer, ambience, audio, weather, stage, router, OBJECTS };
+  window.__room = { character, cat, pounce: cat.pounce, drawer, ambience, audio, weather, stage, router, OBJECTS: objects };
 }
 
 init().catch((e) => {

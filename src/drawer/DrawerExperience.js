@@ -11,7 +11,7 @@
  * Rendering lives here; game rules live in HiddenObjectGame; art in drawerArt.js;
  * all text in src/config/drawer.js.
  */
-import { DRAWER } from '../config/drawer.js';
+import { DRAWER, PAINTED_DRAWER_OBJECTS } from '../config/drawer.js';
 import { HiddenObjectGame } from './HiddenObjectGame.js';
 import { drawerBoxSvg, OBJECT_ART, charmArt, toSvg } from './drawerArt.js';
 import { el, esc } from '../core/dom.js';
@@ -29,14 +29,15 @@ export class DrawerExperience {
    * @param {HTMLElement} o.viewport     the room viewport (camera zoom)
    * @param {SVGGElement} o.roomDrawer   inline in-room drawer group (.room-drawer)
    * @param {HTMLElement} o.hotspot      the drawer hotspot button
+   * @param {string} [o.drawerArt]       matching close-up background image
    * @param {object} [o.audio]           AudioEngine (effects only play if sound is on)
    */
-  constructor({ mount, room, viewport, roomDrawer, hotspot, audio }) {
-    Object.assign(this, { room, viewport, roomDrawer, hotspot, audio });
+  constructor({ mount, room, viewport, roomDrawer, hotspot, audio, drawerArt }) {
+    Object.assign(this, { room, viewport, roomDrawer, hotspot, audio, drawerArt });
     this.state = 'closed';
     this.anims = new Set();
     this.timers = new Set();
-    this.objects = DRAWER.objects;
+    this.objects = drawerArt ? PAINTED_DRAWER_OBJECTS : DRAWER.objects;
     this.game = new HiddenObjectGame({
       spots: this.objects.filter((o) => !o.egg).map((o) => o.id),
       hideable: this.objects.filter((o) => o.canHide).map((o) => o.id),
@@ -60,7 +61,7 @@ export class DrawerExperience {
 
   /* ---------------- DOM ---------------- */
   build(mount) {
-    const root = el('div', { class: 'dv', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'The desk drawer', hidden: true });
+    const root = el('div', { class: this.drawerArt ? 'dv dv--illustrated' : 'dv', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'The desk drawer', hidden: true });
     root.innerHTML = `
       <div class="dv__backdrop"></div>
       <div class="dv__stage" tabindex="-1">
@@ -70,11 +71,13 @@ export class DrawerExperience {
           <button type="button" class="dv__again" hidden>${ICONS.arrow}<span>hide it again</span></button>
         </div>
         <button type="button" class="dv__shut" aria-label="Close the drawer">${ICONS.close}<span>shut drawer</span></button>
-        <div class="dv__drawer">
-          ${drawerBoxSvg()}
-          <div class="dv__floor"></div>
-          <div class="dv__flash" aria-hidden="true"></div>
-          <button type="button" class="dv__front" aria-label="Push the drawer shut"><span class="dv__knob" aria-hidden="true"></span><span class="dv__frontlabel">push to close</span></button>
+        <div class="dv__drawer-slot">
+          <div class="dv__drawer">
+            ${drawerBoxSvg(this.drawerArt)}
+            <div class="dv__floor"></div>
+            <div class="dv__flash" aria-hidden="true"></div>
+            <button type="button" class="dv__front" aria-label="Push the drawer shut"><span class="dv__knob" aria-hidden="true"></span><span class="dv__frontlabel">push to close</span></button>
+          </div>
         </div>
         <div class="dv__inspect" hidden>
           <div class="dv__scrim"></div>
@@ -106,14 +109,14 @@ export class DrawerExperience {
         width: `${(o.w / BOX.w) * 100}%`,
       });
       b.style.setProperty('--r', `${o.r}deg`);
-      b.innerHTML = `<span class="dobj__art">${toSvg(art)}</span><span class="dobj__tag" aria-hidden="true">${esc(o.label)}</span><span class="dobj__tick" hidden>${TICK}</span>`;
+      b.innerHTML = `<span class="dobj__art">${toSvg(art, '', !this.drawerArt)}</span><span class="dobj__tag" aria-hidden="true">${esc(o.label)}</span><span class="dobj__tick" hidden>${TICK}</span>`;
       b.addEventListener('click', (e) => { e.stopPropagation(); this.onObject(o, b); });
       this.floor.appendChild(b);
       this.btns[o.id] = b;
     }
     // the charm (hidden under the target)
     this.charm = el('button', { type: 'button', class: 'dcharm', 'aria-label': 'The lucky charm', hidden: true, tabindex: '-1' });
-    this.charm.innerHTML = toSvg(charmArt());
+    this.charm.innerHTML = toSvg(charmArt(), '', !this.drawerArt);
     this.charm.addEventListener('click', () => this.anim(this.charm.firstChild, [{ rotate: '0deg' }, { rotate: '360deg' }], { duration: 700, easing: 'cubic-bezier(.3,1.4,.5,1)' }));
     this.floor.prepend(this.charm);
     this.sparkles = el('div', { class: 'dv__sparkles', 'aria-hidden': 'true' });
@@ -337,7 +340,7 @@ export class DrawerExperience {
       this.memoryIdx = (this.memoryIdx + 1) % DRAWER.polaroid.memories.length;
       this.card.innerHTML = `
         <div class="pc">
-          <div class="pc__face pc__front">${toSvg(OBJECT_ART.polaroid())}</div>
+          <div class="pc__face pc__front">${toSvg(OBJECT_ART.polaroid(), '', !this.drawerArt)}</div>
           <div class="pc__face pc__back"><p>${esc(DRAWER.polaroid.memories[this.memoryIdx])}</p><span>${esc(DRAWER.polaroid.caption)}</span></div>
         </div>`;
       this.card.setAttribute('aria-label', `Polaroid. On the back: ${DRAWER.polaroid.memories[this.memoryIdx]}`);
@@ -354,7 +357,7 @@ export class DrawerExperience {
       let i;
       do i = Math.floor(Math.random() * DRAWER.fortunes.length); while (i === this.lastFortune && DRAWER.fortunes.length > 1);
       this.lastFortune = i;
-      this.card.innerHTML = `<div class="fo">${toSvg(OBJECT_ART.fortune(), 'fo__teller')}<div class="fo__slip"><p>${esc(DRAWER.fortunes[i])}</p></div></div>`;
+      this.card.innerHTML = `<div class="fo">${toSvg(OBJECT_ART.fortune(), 'fo__teller', !this.drawerArt)}<div class="fo__slip"><p>${esc(DRAWER.fortunes[i])}</p></div></div>`;
       this.card.setAttribute('aria-label', `Fortune: ${DRAWER.fortunes[i]}`);
       this.pinch();
     }

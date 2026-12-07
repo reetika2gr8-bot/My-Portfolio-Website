@@ -11,9 +11,9 @@ import { motion } from '../core/motion.js';
 const NS = 'http://www.w3.org/2000/svg';
 
 export class ScratchOverlay {
-  constructor(parent = document.body) {
+  constructor(parent = document.body, painted = false) {
     this.svg = document.createElementNS(NS, 'svg');
-    this.svg.setAttribute('class', 'scratch-overlay');
+    this.svg.setAttribute('class', painted ? 'scratch-overlay scratch-overlay--painted' : 'scratch-overlay');
     this.svg.setAttribute('aria-hidden', 'true');
     parent.appendChild(this.svg);
     this.resize();

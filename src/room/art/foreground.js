@@ -13,8 +13,9 @@ export function foregroundSvg() {
   // quilt: soft diamond stitching + broad fold shading (no hard blocks)
   let patches = '';
   for (let i = -6; i < 14; i++) {
-    patches += `<path d="M${1200 + i * 46} 600 L${1200 + i * 46 + 300} 900" stroke="#c9b28c" stroke-width="1" stroke-dasharray="5 6" opacity="0.22"/>`;
-    patches += `<path d="M${1200 + i * 46} 900 L${1200 + i * 46 + 300} 600" stroke="#c9b28c" stroke-width="1" stroke-dasharray="5 6" opacity="0.16"/>`;
+    const x = 1200 + i * 46;
+    patches += `<path d="M${x} 600 C${x + 61} 695 ${x + 200} 820 ${x + 300} 900 M${x} 900 C${x + 96} 802 ${x + 216} 704 ${x + 300} 600"
+                      stroke="#ded0b5" stroke-width="1.2" stroke-dasharray="4 5" opacity="0.37" fill="none"/>`;
   }
   for (let i = 0; i < 18; i++) {
     const x = 1270 + r() * 320, y = 660 + r() * 220;
@@ -23,11 +24,13 @@ export function foregroundSvg() {
   let stitches = '';
   for (let i = 0; i < 4; i++) {
     const y = 700 + i * 50;
-    stitches += `<path d="M1260 ${y} Q1420 ${y - 22} 1600 ${y - 8}" stroke="#2a3442" stroke-width="${10 - i * 2}" opacity="0.18" fill="none" filter="url(#${P}-blur4)"/>`;
+    stitches += `<path d="M1260 ${y} Q1420 ${y - 34} 1600 ${y - 8}" stroke="#202b40" stroke-width="${14 - i * 2}" opacity="0.34" fill="none" filter="url(#${P}-blur4)"/>
+                 <path d="M1260 ${y - 6} Q1420 ${y - 40} 1600 ${y - 14}" stroke="#b4bac6" stroke-width="2" opacity="0.16" fill="none"/>`;
   }
   // knitted throw folded at the foot of the bed
   const throwBlanket = `
-    <path d="M1330 812 Q1460 770 1600 780 V900 H1392 Q1352 860 1330 812 Z" fill="#c9a06a"/>
+    <path d="M1330 815 Q1460 773 1600 783 V900 H1385 Q1350 868 1330 815 Z" fill="#281e1c" opacity="0.48" filter="url(#${P}-blur4)"/>
+    <path d="M1330 812 Q1460 770 1600 780 V900 H1392 Q1352 860 1330 812 Z" fill="url(#${P}-throw)" filter="url(#${P}-fabric)"/>
     <path d="M1330 812 Q1460 770 1600 780" stroke="#e8c48a" stroke-width="3" opacity="0.7" fill="none"/>
     ${Array.from({ length: 10 }, (_, i) => `<path d="M${1350 + i * 26} ${808 - i * 3} Q${1360 + i * 27} ${850} ${1380 + i * 25} 900" stroke="#9a7444" stroke-width="2" opacity="0.45" fill="none"/>`).join('')}
     <path d="M1340 830 Q1460 796 1600 806" stroke="#7a5a34" stroke-width="2" opacity="0.4" fill="none"/>`;
@@ -40,6 +43,7 @@ export function foregroundSvg() {
     <radialGradient id="${P}-warm" cx="0.2" cy="0.1" r="0.8"><stop offset="0" stop-color="#e8a85a" stop-opacity="0.35"/><stop offset="1" stop-color="#e8a85a" stop-opacity="0"/></radialGradient>
     <linearGradient id="${P}-floorShade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#05070a" stop-opacity="0.22"/></linearGradient>
     <linearGradient id="${P}-quilt" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6f8197"/><stop offset="0.6" stop-color="#55677c"/><stop offset="1" stop-color="#3f4e60"/></linearGradient>
+    <linearGradient id="${P}-throw" x1="0.2" y1="0" x2="0.67" y2="1"><stop stop-color="#d6ae76"/><stop offset="0.48" stop-color="#a87a4d"/><stop offset="1" stop-color="#79543c"/></linearGradient>
     <clipPath id="${P}-top"><path d="M1252 646 Q1420 628 1600 634 V900 H1420 Q1330 770 1252 646 Z"/></clipPath>
   </defs>
   <rect x="0" y="780" width="1600" height="120" fill="url(#${P}-floorShade)"/>
@@ -59,6 +63,7 @@ export function foregroundSvg() {
     <g clip-path="url(#${P}-top)">
       <rect x="1200" y="600" width="400" height="300" fill="url(#${P}-quilt)" filter="url(#${P}-fabric)"/>
       ${patches}
+      <ellipse cx="1420" cy="663" rx="91" ry="14" fill="#212636" opacity="0.39" filter="url(#${P}-blur4)"/>
       ${stitches}
       <rect x="1200" y="600" width="400" height="300" fill="url(#${P}-warm)"/>
       ${[0, 1, 2].map((i) => `<path d="M${1290 + i * 90} 660 Q${1320 + i * 90} 760 ${1300 + i * 110} 900" stroke="#1d2530" stroke-width="${8 - i * 2}" opacity="0.25" fill="none" filter="url(#${P}-blur4)"/>`).join('')}

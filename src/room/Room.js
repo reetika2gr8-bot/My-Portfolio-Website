@@ -12,6 +12,7 @@
  * CAPS = full-stage painted layers from ASSETS.layers (or placeholders).
  */
 import { ASSETS } from '../config/assets.js';
+import { ROOM_ILLUSTRATION, ROOM_TURN_POSE, ROOM_EXPRESSIONS, PAINTED_CAT } from '../config/illustratedRoom.js';
 import { resolveArt } from '../core/assetLoader.js';
 import { el } from '../core/dom.js';
 import { backgroundSvg } from './art/background.js';
@@ -94,6 +95,52 @@ export async function buildRoom(stage) {
 
   stage.append(sky, mid, front, refs.lighting, refs.motesCanvas, refs.bubbles, refs.popups);
   refs.depths = [sky, mid, front];
+
+  if (ROOM_ILLUSTRATION) {
+    const illustration = layerImg('layer--illustration');
+    illustration.src = ROOM_ILLUSTRATION;
+    try {
+      await illustration.decode();
+      mid.prepend(illustration);
+      Object.assign(refs.windowCanvas.style, { left: '52px', top: '0', width: '331px', height: '499px' });
+      stage.classList.add('stage--illustrated');
+      refs.illustrated = true;
+      refs.clock.classList.add('desk-clock--illustrated');
+      mid.insertBefore(el('span', {
+        class: 'illustrated-monitor-label', 'aria-hidden': 'true',
+      }, 'See my work'), refs.hotspotsMid);
+      if (PAINTED_CAT.sleeping) {
+        const sleepingCat = layerImg('layer--illustrated-cat cat');
+        sleepingCat.src = PAINTED_CAT.sleeping;
+        front.insertBefore(sleepingCat, refs.hotspotsFront);
+        refs.illustratedCat = sleepingCat;
+        await sleepingCat.decode().catch(() => {});
+      }
+    } catch (error) {
+      console.warn('The room illustration could not load. Using the layered room.', error);
+    }
+  }
+
+  if (refs.illustrated && ROOM_TURN_POSE) {
+    const pose = layerImg('layer--illustrated-pose');
+    pose.src = ROOM_TURN_POSE;
+    const expressions = await Promise.all(Object.entries(ROOM_EXPRESSIONS).map(async ([name, url]) => {
+      const frame = new Image();
+      frame.src = url;
+      try {
+        await frame.decode();
+        return [name, frame.src];
+      } catch (error) {
+        console.warn(`The illustrated ${name} expression could not load.`, error);
+        return null;
+      }
+    }));
+    await pose.decode().then(() => {
+      mid.insertBefore(pose, refs.windowCanvas);
+      refs.illustratedPose = pose;
+      refs.illustratedExpressions = Object.fromEntries(expressions.filter(Boolean));
+    }).catch((error) => console.warn('The illustrated character pose could not load.', error));
+  }
 
   await Promise.all(jobs);
   // wait until static layers are decoded so the room fades in fully painted

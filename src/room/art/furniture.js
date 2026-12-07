@@ -33,9 +33,12 @@ export function furnitureSvg() {
     <path d="M1012 694 V638 H1220" stroke="#2a1a10" stroke-width="2.5" fill="none"/><path d="M1220 638 V694 H1012" stroke="#c9935e" stroke-width="1.5" fill="none" opacity="0.55"/>
     <circle cx="589" cy="666" r="7" fill="#7a5a22"/><circle cx="587" cy="664" r="4" fill="${C.mustard}"/>
     <circle cx="1116" cy="666" r="7" fill="#7a5a22"/><circle cx="1114" cy="664" r="4" fill="#e3bd62"/>
-    <path d="M448 612 H1252 V630 H448 Z" fill="#4a2d1b"/>
-    <path d="M448 612 H1252" stroke="#c9935e" stroke-width="2" opacity="0.55"/>
+    <path d="M448 612 H1252 V630 H448 Z" fill="url(#${P}-deskEdge)" filter="url(#${P}-woodH)"/>
     <path d="M462 592 H1238 L1252 612 H448 Z" fill="url(#${P}-top)" filter="url(#${P}-woodH)"/>
+    <path d="M471 600 C584 598 654 604 743 601 M879 598 C960 597 1030 603 1107 599 M1130 605 Q1173 601 1229 605"
+          stroke="#693c29" stroke-width="1.4" fill="none" opacity="0.52" stroke-linecap="round"/>
+    <path d="M450 612 C698 614 902 610 1042 612 Q1161 609 1250 612" stroke="url(#${P}-edgeLight)" stroke-width="2.5" fill="none"/>
+    <path d="M459 625 H1241" stroke="#261711" stroke-width="1.4" opacity="0.7"/>
     <rect x="448" y="628" width="804" height="10" fill="#000" opacity="0.35" filter="url(#${P}-blur4)"/>`;
 
   // CRT-style monitor (Projects)
@@ -101,13 +104,15 @@ export function furnitureSvg() {
     <ellipse cx="1102" cy="444" rx="22" ry="17" fill="#3b4a3a"/>
     <path d="M1084 428 Q1110 424 1124 448 L1096 506 Q1052 506 1014 482 Z" fill="url(#${P}-shade)"/>
     <path d="M1090 430 Q1108 430 1118 446" stroke="#c9d1a8" stroke-width="2" fill="none" opacity="0.4"/>
-    <ellipse cx="1054" cy="494" rx="42" ry="13" transform="rotate(-18 1054 494)" fill="#fff1cf"/>
-    <ellipse cx="1058" cy="490" rx="14" ry="7" transform="rotate(-18 1058 490)" fill="#fffdf2"/>`;
+    <ellipse cx="1054" cy="494" rx="42" ry="13" transform="rotate(-18 1054 494)" fill="url(#${P}-shadeLining)" stroke="#4b3d29" stroke-width="1.5"/>
+    <ellipse cx="1058" cy="490" rx="14" ry="7" transform="rotate(-18 1058 490)" fill="#fff5db"/>`;
 
   return `${svgOpen(1600, 900)}
   <defs>
     ${paintFilters(P, { wobble: 3 })}
     <linearGradient id="${P}-top" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#6e4429"/><stop offset="0.55" stop-color="#a06a3e"/><stop offset="0.75" stop-color="#b98048"/><stop offset="1" stop-color="#7a4e30"/></linearGradient>
+    <linearGradient id="${P}-deskEdge" x2="0" y2="1"><stop stop-color="#7f5035"/><stop offset="0.42" stop-color="#573424"/><stop offset="1" stop-color="#392219"/></linearGradient>
+    <linearGradient id="${P}-edgeLight"><stop stop-color="#c28b63" stop-opacity="0.46"/><stop offset="0.72" stop-color="#e4ad70" stop-opacity="0.84"/><stop offset="1" stop-color="#c28b63" stop-opacity="0.34"/></linearGradient>
     <linearGradient id="${P}-ped" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5e3a24"/><stop offset="1" stop-color="#3a2416"/></linearGradient>
     <linearGradient id="${P}-leg" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#2e1d14"/><stop offset="0.6" stop-color="#5e3a24"/><stop offset="1" stop-color="#3a2416"/></linearGradient>
     <linearGradient id="${P}-crt" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d8ccae"/><stop offset="1" stop-color="#9c8e72"/></linearGradient>
@@ -116,6 +121,7 @@ export function furnitureSvg() {
     <linearGradient id="${P}-page" x1="0" y1="0" x2="1" y2="0"><stop offset="0.7" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity="0.18"/></linearGradient>
     <linearGradient id="${P}-clock" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8a5a36"/><stop offset="1" stop-color="#4e301d"/></linearGradient>
     <linearGradient id="${P}-shade" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#55664f"/><stop offset="1" stop-color="#2c3628"/></linearGradient>
+    <radialGradient id="${P}-shadeLining" cx="0.57" cy="0.35" r="0.64"><stop stop-color="#fff3d4"/><stop offset="0.65" stop-color="#e5ad64"/><stop offset="1" stop-color="#99733e"/></radialGradient>
   </defs>
   <g filter="url(#${P}-paint)">
     ${rug}

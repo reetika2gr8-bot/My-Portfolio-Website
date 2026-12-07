@@ -28,8 +28,17 @@ export class CatPounce {
    * @param {HTMLElement} o.shakeTarget element nudged on impact (the room viewport)
    * @param {object} [o.stage]         Stage — on phones, pans to Reetika for the punchline
    */
-  constructor({ catRoot, cat, character, audio, shakeTarget, stage }) {
-    Object.assign(this, { catRoot, cat, character, audio, shakeTarget, stage });
+  constructor({ catRoot, cat, character, audio, shakeTarget, stage, getOrigin, painted }) {
+    Object.assign(this, { catRoot, cat, character, audio, shakeTarget, stage, getOrigin });
+    if (painted?.pounce && painted.smug) {
+      this.painted = Object.fromEntries(['pounce', 'smug'].map((pose) => {
+        const img = new Image();
+        img.className = `pz-painted pz-painted--${pose}`;
+        img.alt = '';
+        img.src = painted[pose];
+        return [pose, img];
+      }));
+    }
     this.state = 'sleeping';
     this.timer = 0;
     this.subTimers = new Set();
@@ -92,20 +101,41 @@ export class CatPounce {
   }
 
   /* ---------------- geometry ---------------- */
+  measureOrigin() {
+    const origin = this.getOrigin?.()?.getBoundingClientRect();
+    const body = origin ?? this.catRoot.querySelector('.cat__body').getBoundingClientRect();
+    const head = origin ?? this.catRoot.querySelector('.cat__head').getBoundingClientRect();
+    const left = Math.min(body.left, head.left), right = Math.max(body.right, head.right);
+    const top = Math.min(body.top, head.top), bottom = Math.max(body.bottom, head.bottom);
+    const width = right - left;
+    return {
+      x: (left + right) / 2,
+      y: (top + bottom) / 2,
+      s: this.painted ? width / this.W : Math.max(0.12, width / (this.W * 0.78)),
+      r: 0,
+    };
+  }
+
   measure() {
     const vw = window.innerWidth, vh = window.innerHeight;
-    // Full-screen close-up: the cat's face fills the viewport (body runs off the bottom edge).
-    this.W = Math.round(Math.max(vw, vh * 1.05));
-    this.H = Math.round(this.W * 0.95);
-    const a = this.catRoot.querySelector('.cat__body').getBoundingClientRect();
-    const b = this.catRoot.querySelector('.cat__head').getBoundingClientRect();
-    const left = Math.min(a.left, b.left), right = Math.max(a.right, b.right);
-    const top = Math.min(a.top, b.top), bottom = Math.max(a.bottom, b.bottom);
-    this.from = { x: (left + right) / 2, y: (top + bottom) / 2, s: Math.max(0.12, (right - left) / (this.W * 0.78)), r: 0 };
-    this.to = { x: vw / 2, y: this.H / 2 - vh * 0.03, s: 1, r: 3 };
-    // afterwards she shrinks to a smug little peek from the bottom-right corner
-    const cs = (Math.min(vw, vh) * 0.5) / this.W;
-    this.corner = { x: vw - this.W * cs * 0.3, y: vh - this.H * cs * 0.12, s: cs, r: -10 };
+    if (this.painted) {
+      const sprite = this.painted.pounce;
+      const aspect = sprite.naturalWidth / sprite.naturalHeight || 1.05;
+      this.W = Math.round(Math.min(vw * 0.83, vh * 0.79 * aspect));
+      this.H = Math.round(this.W / aspect);
+      this.to = { x: vw / 2, y: vh * 0.47, s: 1, r: 0 };
+      const s = Math.min(vw, vh) * 0.31 / this.W;
+      const inset = Math.max(12, Math.min(vw, vh) * 0.025);
+      this.corner = { x: vw - this.W * s / 2 - inset, y: vh - this.H * s / 2 - inset, s, r: -5 };
+    } else {
+      // The original illustration uses an intentionally cropped close-up.
+      this.W = Math.round(Math.max(vw, vh * 1.05));
+      this.H = Math.round(this.W * 0.95);
+      this.to = { x: vw / 2, y: this.H / 2 - vh * 0.03, s: 1, r: 3 };
+      const s = Math.min(vw, vh) * 0.5 / this.W;
+      this.corner = { x: vw - this.W * s * 0.3, y: vh - this.H * s * 0.12, s, r: -10 };
+    }
+    this.from = this.measureOrigin();
   }
 
   pose({ x, y, s, r }) {
@@ -127,11 +157,17 @@ export class CatPounce {
     /* Phase 3 — the leap out of the room toward the screen */
     leaping() {
       this.measure();
+      this.launchScrollLeft = this.shakeTarget?.scrollLeft;
       const el = document.createElement('div');
       el.className = 'pounce is-wild';
       el.style.width = this.W + 'px';
       el.style.height = this.H + 'px';
-      el.innerHTML = pounceSvg();
+      if (this.painted) {
+        el.classList.add('pounce--painted');
+        el.append(this.painted.pounce, this.painted.smug);
+      } else {
+        el.innerHTML = pounceSvg();
+      }
       document.body.appendChild(el);
       this.overlay = el;
       this.catRoot.classList.remove('is-crouch');
@@ -145,14 +181,17 @@ export class CatPounce {
       const vh = window.innerHeight;
       const mid = {
         x: this.from.x + (this.to.x - this.from.x) * 0.45,
-        y: Math.min(this.from.y, this.to.y) - vh * 0.16,
+        y: this.painted
+          ? (this.from.y + this.to.y) / 2 - Math.min(window.innerWidth, vh) * 0.18
+          : Math.min(this.from.y, this.to.y) - vh * 0.16,
         s: this.from.s + (1 - this.from.s) * 0.4,
-        r: -16,
+        r: this.painted ? -10 : -16,
       };
+      const impact = this.painted ? { s: 1.035, r: 3 } : { s: 1.08, r: 7 };
       const flight = this.track(el.animate([
         { transform: this.pose(this.from), filter: 'blur(0px)', offset: 0 },
         { transform: this.pose(mid), filter: 'blur(3px)', offset: 0.45 },
-        { transform: this.pose({ ...this.to, s: 1.08, r: 7 }), filter: 'blur(1px)', offset: 0.86 },
+        { transform: this.pose({ ...this.to, ...impact }), filter: 'blur(1px)', offset: 0.86 },
         { transform: this.pose(this.to), filter: 'blur(0px)', offset: 1 },
       ], { duration: 460, easing: 'cubic-bezier(.5,0,.3,1)', fill: 'forwards' }));
       this.sound('leap');
@@ -162,7 +201,7 @@ export class CatPounce {
 
     /* Phase 4 — swipe, swipe, swipe, swipe */
     scratching() {
-      this.scratches = new ScratchOverlay(document.body);
+      this.scratches = new ScratchOverlay(document.body, Boolean(this.painted));
       // claw marks spread across the whole screen
       const vw = window.innerWidth, vh = window.innerHeight;
       const diag = Math.hypot(vw, vh), short = Math.min(vw, vh);
@@ -175,9 +214,16 @@ export class CatPounce {
       ].map((s) => ({ ...s, cx: vw * s.fx, cy: vh * s.fy }));
       const beat = motion.reduced ? 0 : 150;
       swipes.forEach((s, i) => this.later(() => {
+        const dir = s.paw === 'l' ? 1 : -1;
+        if (this.painted && !motion.reduced) {
+          this.track(this.painted.pounce.animate([
+            { transform: 'none' },
+            { transform: `translateX(${dir * 4}%) rotate(${dir * 6}deg)`, offset: 0.45 },
+            { transform: 'none' },
+          ], { duration: 145, easing: 'ease-out' }));
+        }
         const paw = this.overlay?.querySelector(`.pz-paw--${s.paw}`);
         if (paw && !motion.reduced) {
-          const dir = s.paw === 'l' ? 1 : -1;
           this.track(paw.animate(
             [{ rotate: '0deg' }, { rotate: `${dir * -18}deg`, offset: 0.25 }, { rotate: `${dir * 34}deg`, offset: 0.7 }, { rotate: '0deg' }],
             { duration: 200, easing: 'ease-out' },
@@ -213,6 +259,12 @@ export class CatPounce {
       const el = this.overlay;
       this.cat.set('returning');
       if (el) {
+        if (this.painted && this.stage?.mode === 'pan' && this.shakeTarget &&
+            this.shakeTarget.scrollLeft !== this.launchScrollLeft) {
+          // Dialogue can pan away from the bean bag. Restore the launch view before landing.
+          this.shakeTarget.scrollTo({ left: this.launchScrollLeft, behavior: 'instant' });
+          this.from = this.measureOrigin();
+        }
         const back = this.track(el.animate([
           { transform: this.pose(this.corner), opacity: 1 },
           { transform: this.pose({ ...this.from, s: this.from.s * 1.25, r: 6, y: this.from.y - 30 }), opacity: 1, offset: 0.75 },

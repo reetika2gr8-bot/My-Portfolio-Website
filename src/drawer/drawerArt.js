@@ -41,7 +41,12 @@ export function roomDrawerSvg() {
 }
 
 /* ---------------- close-up drawer box (1000 × 640, stretches to fit) ---------------- */
-export function drawerBoxSvg() {
+export function drawerBoxSvg(illustration) {
+  if (illustration) {
+    return `<svg class="dv-box" viewBox="0 0 1000 640" preserveAspectRatio="none" aria-hidden="true">
+      <image href="${illustration}" width="1000" height="640" preserveAspectRatio="none"/>
+    </svg>`;
+  }
   // newspaper lining: perspective text lines on the drawer floor
   let lines = '';
   const lerp = (a, b, t) => a + (b - a) * t;
@@ -218,5 +223,5 @@ export const charmArt = () => ({ vb: [90, 112], svg: `
   </g>` });
 
 /** Wrap an art object in an <svg> (with the shared hand-drawn wobble). */
-export const toSvg = ({ vb, svg }, cls = '') =>
-  `<svg class="${cls}" viewBox="0 0 ${vb[0]} ${vb[1]}" aria-hidden="true" focusable="false"><g filter="url(#dw-wob)">${svg}</g></svg>`;
+export const toSvg = ({ vb, svg }, cls = '', wobble = true) =>
+  `<svg class="${cls}" viewBox="0 0 ${vb[0]} ${vb[1]}" aria-hidden="true" focusable="false"><g${wobble ? ' filter="url(#dw-wob)"' : ''}>${svg}</g></svg>`;

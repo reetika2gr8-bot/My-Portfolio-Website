@@ -8,11 +8,11 @@ import { Popup } from '../ui/Popup.js';
 import { bus } from '../core/events.js';
 
 export class MusicPlayer {
-  constructor(layer, audio, radioEl, stage) {
+  constructor(layer, audio, radioEl, stage, anchor = { x: 228, y: 236 }) {
     this.audio = audio;
     this.radio = radioEl;
     this.popup = new Popup(layer, {
-      className: 'cassette', anchor: { x: 228, y: 236 }, label: 'Music player', revealX: 340, stage,
+      className: 'cassette', anchor, label: 'Music player', revealX: 340, stage,
     });
     this.popup.toggleAction = 'music';
     this.build();

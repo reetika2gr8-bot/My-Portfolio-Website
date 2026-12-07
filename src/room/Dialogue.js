@@ -8,14 +8,15 @@ import { el } from '../core/dom.js';
 import { motion } from '../core/motion.js';
 
 export class Dialogue {
-  constructor(layer, liveRegion) {
+  constructor(layer, liveRegion, anchors = ANCHORS) {
     this.layer = layer;
     this.live = liveRegion;
+    this.anchors = anchors;
     this.active = new Map();
   }
 
   say(text, anchorKey = 'character', { duration = 2600, speaker, label, typewriter } = {}) {
-    const a = typeof anchorKey === 'object' ? anchorKey : ANCHORS[anchorKey] || ANCHORS.character;
+    const a = typeof anchorKey === 'object' ? anchorKey : this.anchors[anchorKey] || this.anchors.character;
     if (typeof anchorKey === 'object') anchorKey = 'custom';
     const prev = this.active.get(anchorKey);
     if (prev) { clearTimeout(prev.timer); prev.node._stopTyping?.(); prev.node.remove(); }

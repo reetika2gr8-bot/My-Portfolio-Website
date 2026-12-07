@@ -81,3 +81,24 @@ export const DRAWER = {
     { id: 'cookie', label: 'a cookie', art: 'cookie', x: 728, y: 488, w: 106, r: 0, canHide: true, anim: 'bite' },
   ],
 };
+
+// The painted insert is shallower than the newspaper-lined drawer.
+const paintedLayout = {
+  notebook: { x: 258, y: 208, w: 152 },
+  polaroid: { x: 443, y: 204, w: 86 },
+  pencil: { x: 635, y: 178, w: 194 },
+  hiring: { x: 666, y: 272, w: 149 },
+  clips: { x: 807, y: 247, w: 77 },
+  note: { x: 216, y: 325, w: 100 },
+  crumpled: { x: 373, y: 336, w: 103 },
+  camera: { x: 547, y: 369, w: 151 },
+  fortune: { x: 802, y: 369, w: 95 },
+  stickers: { x: 205, y: 442, w: 119 },
+  cattoy: { x: 429, y: 444, w: 132 },
+  cookie: { x: 711, y: 445, w: 90 },
+};
+
+export const PAINTED_DRAWER_OBJECTS = DRAWER.objects.map((object) => ({
+  ...object,
+  ...paintedLayout[object.id],
+}));
